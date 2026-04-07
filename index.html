@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EL Signals">
+<meta name="theme-color" content="#0a0c0f">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>EL Section 1 Signals</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;600;700&display=swap');
+
+:root {
+  --bg: #0a0c0f;
+  --panel: #111418;
+  --panel2: #13181f;
+  --border: #1e2530;
+  --border-bright: #2a3545;
+  --text: #c8d4e0;
+  --text-dim: #4a5a6a;
+  --text-bright: #e8f0f8;
+  --accent: #0088cc;
+  --accent2: #00ccaa;
+  --purple: #9B4F96;
+  --warn: #ffaa00;
+  --green: #00aa55;
+  --mono: 'Share Tech Mono', 'Courier New', monospace;
+  --sans: 'Rajdhani', system-ui, sans-serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --header-h: 56px;
+  --search-h: 108px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  overscroll-behavior: none;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  height: 100dvh;
+}
+
+/* ── HEADER ── */
+.header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 200;
+  background: var(--panel);
+  border-bottom: 2px solid var(--purple);
+  padding-top: var(--safe-top);
+}
+
+.header-inner {
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+}
+
+.line-pill {
+  width: 28px; height: 7px;
+  background: var(--purple);
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.header-titles { flex: 1; min-width: 0; }
+.header-titles h1 {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-bright);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.header-titles p {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text-dim);
+  letter-spacing: 0.03em;
+  margin-top: 1px;
+}
+
+.offline-badge {
+  display: none;
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--accent2);
+  border: 1px solid var(--accent2);
+  padding: 2px 6px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+.offline-badge.show { display: block; }
+
+/* ── SEARCH BAR ── */
+.search-bar {
+  position: fixed;
+  left: 0; right: 0;
+  z-index: 190;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  padding: 8px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.search-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.search-input-wrap {
+  flex: 1;
+  position: relative;
+}
+.search-icon {
+  position: absolute;
+  left: 10px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  color: var(--text-dim);
+  pointer-events: none;
+}
+input[type="search"], input[type="text"] {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border-bright);
+  color: var(--text-bright);
+  font-family: var(--mono);
+  font-size: 14px;
+  padding: 9px 10px 9px 34px;
+  border-radius: 8px;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+input:focus { border-color: var(--accent); }
+input::placeholder { color: var(--text-dim); }
+
+.filter-row {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.filter-row::-webkit-scrollbar { display: none; }
+
+.chip {
+  flex-shrink: 0;
+  background: var(--bg);
+  border: 1px solid var(--border-bright);
+  color: var(--text-dim);
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 5px 10px;
+  border-radius: 20px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+}
+.chip.active-down  { background: #0a2535; border-color: #0088cc; color: #44bbee; }
+.chip.active-up    { background: #0a3520; border-color: #00aa55; color: #44ee88; }
+.chip.active-main  { background: #0a2a0a; border-color: #00aa55; color: #44ee44; }
+.chip.active-pl    { background: #2a1a00; border-color: #cc7700; color: #ffaa33; }
+.chip.active-loc   { background: #15202f; border-color: var(--accent); color: var(--accent); }
+
+/* ── SCROLL AREA ── */
+.scroll-area {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* ── STATS BAR ── */
+.stats-bar {
+  background: #0d1015;
+  border-bottom: 1px solid var(--border);
+  padding: 6px 14px;
+  display: flex;
+  gap: 16px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-dim);
+}
+.stats-bar .val { color: var(--accent2); }
+
+/* ── CONTENT ── */
+.content { padding: 0 0 calc(var(--safe-bot) + 8px); }
+
+/* ── LOCATION BLOCK ── */
+.loc-block { border-bottom: 1px solid var(--border); }
+
+.loc-header {
+  background: var(--panel2);
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--border);
+}
+.loc-header:active { background: #1a2535; }
+
+.loc-chevron {
+  font-size: 10px;
+  color: var(--text-dim);
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+.loc-block.collapsed .loc-chevron { transform: rotate(-90deg); }
+
+.loc-name {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-bright);
+  flex: 1;
+  min-width: 0;
+}
+.loc-mile {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.loc-count {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.loc-body { display: block; }
+.loc-block.collapsed .loc-body { display: none; }
+
+/* ── SIGNAL CARDS ── */
+.sig-group { border-bottom: 1px solid var(--border); }
+
+.sig-group-header {
+  background: #0d1015;
+  padding: 7px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sig-id {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--text-bright);
+}
+
+.dir-badge {
+  font-size: 9px;
+  font-family: var(--sans);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 2px 7px;
+  border-radius: 10px;
+  text-transform: uppercase;
+}
+.dir-down { background: #0a2535; color: #44bbee; border: 1px solid #0a4560; }
+.dir-up   { background: #0a3520; color: #44ee88; border: 1px solid #0a5030; }
+
+/* Route rows */
+.route-row {
+  padding: 7px 14px 7px 14px;
+  border-bottom: 1px solid #161c24;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 10px;
+  align-items: start;
+}
+.route-row:last-child { border-bottom: none; }
+.route-row:active { background: #141920; }
+
+.route-line {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text);
+  line-height: 1.4;
+  grid-column: 1;
+  grid-row: 1;
+}
+.route-dest {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent);
+  grid-column: 1;
+  grid-row: 2;
+}
+.route-dest::before { content: '→ '; color: var(--text-dim); }
+
+.route-right {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.asp-badge {
+  font-family: var(--mono);
+  font-size: 9px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.asp-main { background: #0f2a0f; color: #55ee55; border: 1px solid #1a5a1a; }
+.asp-pl   { background: #2a1800; color: #ffaa22; border: 1px solid #5a3000; }
+
+.ind-text {
+  font-family: var(--mono);
+  font-size: 11px;
+  text-align: right;
+}
+.ind-dash  { color: var(--text-dim); }
+.ind-pos   { color: #88bbff; }
+.ind-si    { color: #ffdd55; font-weight: bold; }
+.ind-mi    { color: #ff8844; }
+.ind-other { color: var(--text); }
+
+/* ── NO RESULTS ── */
+.no-results {
+  text-align: center;
+  padding: 80px 20px 40px;
+  color: var(--text-dim);
+  font-family: var(--mono);
+}
+.no-results .icon { font-size: 40px; margin-bottom: 10px; }
+.no-results p { font-size: 13px; }
+
+/* ── LOC PICKER SHEET ── */
+.sheet-overlay {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(0,0,0,0.6);
+  display: none;
+  align-items: flex-end;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.sheet-overlay.open { display: flex; }
+
+.sheet {
+  width: 100%;
+  background: var(--panel);
+  border-radius: 18px 18px 0 0;
+  border-top: 2px solid var(--purple);
+  max-height: 70dvh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--safe-bot);
+}
+.sheet-handle {
+  width: 40px; height: 4px;
+  background: var(--border-bright);
+  border-radius: 2px;
+  margin: 10px auto 0;
+}
+.sheet-title {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-bright);
+  padding: 12px 16px 8px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.sheet-close {
+  font-size: 20px;
+  color: var(--text-dim);
+  cursor: pointer;
+  line-height: 1;
+  padding: 2px 4px;
+}
+.sheet-list {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  flex: 1;
+}
+.sheet-item {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+}
+.sheet-item:active { background: var(--panel2); }
+.sheet-item.selected { color: var(--accent); }
+.sheet-item-name { font-family: var(--sans); font-size: 14px; color: var(--text-bright); }
+.sheet-item.selected .sheet-item-name { color: var(--accent); }
+.sheet-item-mile { font-family: var(--mono); font-size: 10px; color: var(--text-dim); }
+.sheet-item-check { color: var(--accent); font-size: 16px; }
+
+/* highlight */
+mark {
+  background: rgba(0,136,204,0.3);
+  color: var(--text-bright);
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+/* scrollbar */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div class="line-pill"></div>
+    <div class="header-titles">
+      <h1>Elizabeth Line · Section 1</h1>
+      <p>Paddington ↔ Reading · XR Issue 2 · 09/21</p>
+    </div>
+    <span class="offline-badge" id="offline-badge">OFFLINE</span>
+  </div>
+</div>
+
+<!-- SEARCH BAR -->
+<div class="search-bar" id="search-bar">
+  <div class="search-row">
+    <div class="search-input-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="search" id="search" placeholder="Search signal, route, destination…" autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
+  </div>
+  <div class="filter-row" id="filter-row">
+    <button class="chip" id="chip-all" data-filter="all">All</button>
+    <button class="chip" id="chip-down" data-filter="down">↓ Down</button>
+    <button class="chip" id="chip-up" data-filter="up">↑ Up</button>
+    <button class="chip" id="chip-main" data-filter="main">Main</button>
+    <button class="chip" id="chip-pl" data-filter="pl">PL</button>
+    <button class="chip" id="chip-loc" data-filter="loc">📍 Location</button>
+  </div>
+</div>
+
+<!-- SCROLL AREA -->
+<div class="scroll-area" id="scroll-area">
+  <div class="stats-bar" id="stats-bar">
+    <span>Signals: <span class="val" id="stat-s">—</span></span>
+    <span>Routes: <span class="val" id="stat-r">—</span></span>
+    <span>Locations: <span class="val" id="stat-l">—</span></span>
+  </div>
+  <div class="content" id="content"></div>
+</div>
+
+<!-- LOCATION SHEET -->
+<div class="sheet-overlay" id="sheet-overlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">
+      <span>Select Location</span>
+      <span class="sheet-close" id="sheet-close">✕</span>
+    </div>
+    <div class="sheet-list" id="sheet-list"></div>
+  </div>
+</div>
+
+<script>
+// ── SERVICE WORKER ──
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+window.addEventListener('online',  () => document.getElementById('offline-badge').classList.remove('show'));
+window.addEventListener('offline', () => document.getElementById('offline-badge').classList.add('show'));
+if (!navigator.onLine) document.getElementById('offline-badge').classList.add('show');
+
+// ── SIGNAL DATA ──
+const SIGNALS = [
+  // ── PADDINGTON (0m 00c) ──
+  {loc:"Paddington",mile:"0m 00c",sig:"SN1",dir:"DOWN",line:"Link Line",dest:"SN6003",asp:"PL",ind:"L (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN1",dir:"DOWN",line:"Line 1",dest:"SN37",asp:"Main",ind:"1 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN1",dir:"DOWN",line:"Line 2",dest:"SN39",asp:"Main",ind:"2 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN3",dir:"DOWN",line:"Line 1",dest:"SN37",asp:"Main",ind:"1 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN5",dir:"DOWN",line:"Line 1",dest:"SN37",asp:"Main",ind:"1 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN7",dir:"DOWN",line:"Line 1",dest:"SN37",asp:"Main",ind:"1 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN9",dir:"DOWN",line:"Line 1",dest:"SN37",asp:"Main",ind:"1 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN3",dir:"DOWN",line:"Line 2",dest:"SN39",asp:"Main",ind:"2 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN5",dir:"DOWN",line:"Line 2",dest:"SN39",asp:"Main",ind:"2 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN7",dir:"DOWN",line:"Line 2",dest:"SN39",asp:"Main",ind:"2 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN9",dir:"DOWN",line:"Line 2",dest:"SN39",asp:"Main",ind:"2 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN3",dir:"DOWN",line:"Line 3",dest:"SN41",asp:"Main",ind:"3 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN5",dir:"DOWN",line:"Line 3",dest:"SN41",asp:"Main",ind:"3 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN7",dir:"DOWN",line:"Line 3",dest:"SN41",asp:"Main",ind:"3 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN9",dir:"DOWN",line:"Line 3",dest:"SN41",asp:"Main",ind:"3 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN11",dir:"DOWN",line:"Line 2",dest:"SN39",asp:"Main",ind:"2 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN11",dir:"DOWN",line:"Line 3",dest:"SN41",asp:"Main",ind:"3 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN13",dir:"DOWN",line:"Line 2",dest:"SN39",asp:"Main",ind:"2 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN13",dir:"DOWN",line:"Line 3",dest:"SN41",asp:"Main",ind:"3 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN13",dir:"DOWN",line:"Line 4",dest:"SN43",asp:"Main",ind:"4 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN15",dir:"DOWN",line:"Line 3",dest:"SN41",asp:"Main",ind:"3 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN17",dir:"DOWN",line:"Line 3",dest:"SN41",asp:"Main",ind:"3 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN15",dir:"DOWN",line:"Line 4",dest:"SN43",asp:"Main",ind:"4 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN17",dir:"DOWN",line:"Line 4",dest:"SN43",asp:"Main",ind:"4 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN19",dir:"DOWN",line:"Line 3",dest:"SN41",asp:"Main",ind:"3 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN25",dir:"DOWN",line:"Line 3",dest:"SN41",asp:"Main",ind:"3 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN19",dir:"DOWN",line:"Line 4",dest:"SN43",asp:"Main",ind:"4 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN25",dir:"DOWN",line:"Line 4",dest:"SN43",asp:"Main",ind:"4 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN19",dir:"DOWN",line:"Line 5",dest:"SN45",asp:"Main",ind:"5 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN25",dir:"DOWN",line:"Line 5",dest:"SN45",asp:"Main",ind:"5 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN19",dir:"DOWN",line:"Line 6",dest:"SN47",asp:"Main",ind:"6 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN25",dir:"DOWN",line:"Line 6",dest:"SN47",asp:"Main",ind:"6 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN29",dir:"DOWN",line:"Line 4",dest:"SN43",asp:"Main",ind:"4 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN31",dir:"DOWN",line:"Line 4",dest:"SN43",asp:"Main",ind:"4 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN29",dir:"DOWN",line:"Line 5",dest:"SN45",asp:"Main",ind:"5 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN31",dir:"DOWN",line:"Line 5",dest:"SN45",asp:"Main",ind:"5 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN29",dir:"DOWN",line:"Line 6",dest:"SN47",asp:"Main",ind:"6 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN31",dir:"DOWN",line:"Line 6",dest:"SN47",asp:"Main",ind:"6 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN6004",dir:"UP",line:"Platform 1 Stop block",dest:"—",asp:"PL",ind:"-----"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN26",dir:"UP",line:"Platforms 1 to 5 Stop block",dest:"—",asp:"Main",ind:"1 to 5 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN26",dir:"UP",line:"Platforms 1 to 5 Stop block",dest:"—",asp:"PL",ind:"1 to 5 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN28",dir:"UP",line:"Platforms 1 to 7 Stop block",dest:"—",asp:"Main",ind:"1 to 7 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN28",dir:"UP",line:"Platforms 1 to 7 Stop block",dest:"—",asp:"PL",ind:"1 to 7 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN30",dir:"UP",line:"Platforms 2 to 12 Stop block",dest:"—",asp:"Main",ind:"2 to 12 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN30",dir:"UP",line:"Platforms 2 to 12 Stop block",dest:"—",asp:"PL",ind:"2 to 12 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN32",dir:"UP",line:"Platforms 7 to 14 Stop block",dest:"—",asp:"Main",ind:"7 to 14 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN32",dir:"UP",line:"Platforms 7 to 14 Stop block",dest:"—",asp:"PL",ind:"7 to 14 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN34",dir:"UP",line:"Platforms 10 to 14 Stop block",dest:"—",asp:"Main",ind:"10 to 14 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN36",dir:"UP",line:"Platforms 10 to 14 Stop block",dest:"—",asp:"Main",ind:"10 to 14 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN34",dir:"UP",line:"Platforms 10 to 14 Stop block",dest:"—",asp:"PL",ind:"10 to 14 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN36",dir:"UP",line:"Platforms 10 to 14 Stop block",dest:"—",asp:"PL",ind:"10 to 14 (SI)"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN52",dir:"UP",line:"Line 1",dest:"SN26",asp:"Main",ind:"-----"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN54",dir:"UP",line:"Line 1",dest:"SN26",asp:"Main",ind:"-----"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN52",dir:"UP",line:"Link Line",dest:"SN6004",asp:"PL",ind:"-----"},
+  {loc:"Paddington",mile:"0m 00c",sig:"SN54",dir:"UP",line:"Link Line",dest:"SN6004",asp:"PL",ind:"-----"},
+  // ── ROYAL OAK (0m 46c) ──
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN37",dir:"DOWN",line:"Royal Oak Loop B",dest:"SN53",asp:"Main",ind:"B (SI)"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN37",dir:"DOWN",line:"Royal Oak Loop B",dest:"SN53",asp:"PL",ind:"B (MI)"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN37",dir:"DOWN",line:"Royal Oak Loop A",dest:"SN55",asp:"Main",ind:"A (SI)"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN37",dir:"DOWN",line:"Royal Oak Loop A",dest:"SN55",asp:"PL",ind:"A (MI)"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN37",dir:"DOWN",line:"Line 1",dest:"SN57",asp:"Main",ind:"1 (SI)"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN39",dir:"DOWN",line:"Line 1",dest:"SN57",asp:"Main",ind:"1 (SI)"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN39",dir:"DOWN",line:"Line 2",dest:"SN59",asp:"Main",ind:"2 (SI)"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN39",dir:"DOWN",line:"Line 3",dest:"SN61",asp:"Main",ind:"3 (SI)"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN41",dir:"DOWN",line:"Line 2",dest:"SN59",asp:"Main",ind:"2 (SI)"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN41",dir:"DOWN",line:"Line 3",dest:"SN61",asp:"Main",ind:"3 (SI)"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN41",dir:"DOWN",line:"Line 4",dest:"SN63",asp:"Main",ind:"4 (SI)"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN43",dir:"DOWN",line:"Line 3",dest:"SN61",asp:"Main",ind:"3 (SI)"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN43",dir:"DOWN",line:"Line 4",dest:"SN63",asp:"Main",ind:"4 (SI)"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN6003",dir:"DOWN",line:"Royal Oak Loop B",dest:"SN53",asp:"PL",ind:"-----"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN6003",dir:"DOWN",line:"Royal Oak Loop A",dest:"SN55",asp:"PL",ind:"-----"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN52",dir:"DOWN",line:"Royal Oak Loop B (RHS)",dest:"—",asp:"Main",ind:"-----"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN70",dir:"UP",line:"Line 2",dest:"SN28",asp:"Main",ind:"Position 1"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN70",dir:"UP",line:"Line 1",dest:"SN26",asp:"Main",ind:"-----"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN70",dir:"UP",line:"Royal Oak Loop A",dest:"SN54",asp:"Main",ind:"Position 4"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN70",dir:"UP",line:"Royal Oak Loop A",dest:"SN54",asp:"PL",ind:"A (MI)"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN70",dir:"UP",line:"Royal Oak Loop B",dest:"SN52",asp:"Main",ind:"Position 5"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN70",dir:"UP",line:"Royal Oak Loop B",dest:"SN52",asp:"PL",ind:"B (MI)"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN72",dir:"UP",line:"Line 3",dest:"SN30",asp:"Main",ind:"Position 1"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN72",dir:"UP",line:"Line 2",dest:"SN28",asp:"Main",ind:"-----"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN74",dir:"UP",line:"Line 4",dest:"SN32",asp:"Main",ind:"Position 1"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN74",dir:"UP",line:"Line 3",dest:"SN30",asp:"Main",ind:"-----"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN74",dir:"UP",line:"Line 2",dest:"SN28",asp:"Main",ind:"Position 4"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN76",dir:"UP",line:"Line 4",dest:"SN32",asp:"Main",ind:"-----"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN76",dir:"UP",line:"Line 3",dest:"SN30",asp:"Main",ind:"Position 4"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN78",dir:"UP",line:"Line 6",dest:"SN36",asp:"Main",ind:"Position 1"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN78",dir:"UP",line:"Line 5",dest:"SN34",asp:"Main",ind:"-----"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN78",dir:"UP",line:"Line 4",dest:"SN32",asp:"Main",ind:"Position 4"},
+  {loc:"Royal Oak",mile:"0m 46c",sig:"SN78",dir:"UP",line:"Line 3",dest:"SN30",asp:"Main",ind:"Position 5"},
+  // ── SUBWAY JUNCTION (0m 63c) ──
+  {loc:"Subway Junction",mile:"0m 63c",sig:"SN63",dir:"DOWN",line:"Line 4",dest:"SN87",asp:"Main",ind:"-----"},
+  {loc:"Subway Junction",mile:"0m 63c",sig:"SN63",dir:"DOWN",line:"Line 5",dest:"SN89",asp:"Main",ind:"Position 4"},
+  {loc:"Subway Junction",mile:"0m 63c",sig:"SN67",dir:"DOWN",line:"Line 5",dest:"SN89",asp:"Main",ind:"Position 1"},
+  // ── PORTOBELLO / WESTBOURNE PARK JUNCTIONS (1m 21c-33c) ──
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN81",dir:"DOWN",line:"Line 1",dest:"SN105",asp:"Main",ind:"-----"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN81",dir:"DOWN",line:"Line 2",dest:"SN107",asp:"Main",ind:"Position 4"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN81",dir:"DOWN",line:"Line 3",dest:"SN109",asp:"Main",ind:"Position 5"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN83",dir:"DOWN",line:"Line 2",dest:"SN107",asp:"Main",ind:"-----"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN83",dir:"DOWN",line:"Line 3",dest:"SN109",asp:"Main",ind:"Position 4"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN87",dir:"DOWN",line:"Line 3",dest:"SN109",asp:"Main",ind:"Position 1"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN87",dir:"DOWN",line:"Line 4",dest:"SN111",asp:"Main",ind:"-----"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN89",dir:"DOWN",line:"Line 3",dest:"SN109",asp:"Main",ind:"Position 2"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN89",dir:"DOWN",line:"Line 4",dest:"SN111",asp:"Main",ind:"Position 1"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN89",dir:"DOWN",line:"Line 5",dest:"SN113",asp:"Main",ind:"-----"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN89",dir:"DOWN",line:"Line 6",dest:"SN115",asp:"Main",ind:"Position 4"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN89",dir:"DOWN",line:"Crossrail Depot Line 1",dest:"SN117",asp:"Main",ind:"Position 5"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN91",dir:"DOWN",line:"Line 3",dest:"SN109",asp:"Main",ind:"3 (SI)"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN91",dir:"DOWN",line:"Line 4",dest:"SN111",asp:"Main",ind:"4 (SI)"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN91",dir:"DOWN",line:"Line 5",dest:"SN113",asp:"Main",ind:"5 (SI)"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN91",dir:"DOWN",line:"Line 6",dest:"SN115",asp:"Main",ind:"6 (SI)"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN91",dir:"DOWN",line:"Crossrail Depot Line 1",dest:"SN117",asp:"Main",ind:"D (SI)"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN93",dir:"DOWN",line:"Line 5",dest:"SN113",asp:"Main",ind:"5 (SI)"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN93",dir:"DOWN",line:"Line 6",dest:"SN115",asp:"Main",ind:"6 (SI)"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN93",dir:"DOWN",line:"Crossrail Depot Line 1",dest:"SN117",asp:"Main",ind:"D (SI)"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN90",dir:"UP",line:"Turnback A",dest:"XR012",asp:"Main",ind:"Position 2"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN90",dir:"UP",line:"Crossrail Westbound",dest:"XR010",asp:"Main",ind:"Position 1"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN90",dir:"UP",line:"Line 5",dest:"SN78",asp:"Main",ind:"-----"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN94",dir:"UP",line:"New Yard Stop block",dest:"—",asp:"PL",ind:"-----"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN94",dir:"UP",line:"Line 6",dest:"SN92",asp:"Main",ind:"6 (SI)"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN94",dir:"UP",line:"Line 5",dest:"SN90",asp:"Main",ind:"5 (SI)"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN104",dir:"UP",line:"Line 2",dest:"SN84",asp:"Main",ind:"-----"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN104",dir:"UP",line:"Line 1",dest:"SN82",asp:"Main",ind:"Position 4"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN106",dir:"UP",line:"Line 5",dest:"SN90",asp:"Main",ind:"Position 2"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN106",dir:"UP",line:"Line 4",dest:"SN88",asp:"Main",ind:"Position 1"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN106",dir:"UP",line:"Line 3",dest:"SN86",asp:"Main",ind:"-----"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN106",dir:"UP",line:"Line 2",dest:"SN84",asp:"Main",ind:"Position 4"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN106",dir:"UP",line:"Line 1",dest:"SN82",asp:"Main",ind:"Position 5"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN108",dir:"UP",line:"Line 5",dest:"SN90",asp:"Main",ind:"Position 1"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN108",dir:"UP",line:"Line 4",dest:"SN88",asp:"Main",ind:"-----"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN110",dir:"UP",line:"New Yard Stop block",dest:"—",asp:"PL",ind:"-----"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN110",dir:"UP",line:"Line 6",dest:"SN92",asp:"Main",ind:"Position 1"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN110",dir:"UP",line:"Line 5",dest:"SN90",asp:"Main",ind:"-----"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN112",dir:"UP",line:"New Yard Stop block",dest:"—",asp:"PL",ind:"-----"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN112",dir:"UP",line:"Line 6",dest:"SN92",asp:"Main",ind:"-----"},
+  {loc:"Portobello / Westbourne Park Junctions",mile:"1m 21c-33c",sig:"SN112",dir:"UP",line:"Line 5",dest:"SN90",asp:"Main",ind:"Position 4"},
+  // ── LADBROKE GROVE (1m 64c-73c) ──
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN105",dir:"DOWN",line:"North Pole Line B",dest:"SN101",asp:"Main",ind:"Position 1"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN105",dir:"DOWN",line:"Down Main",dest:"SN125",asp:"Main",ind:"-----"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN109",dir:"DOWN",line:"Down Main",dest:"SN125",asp:"Main",ind:"Position 1"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN109",dir:"DOWN",line:"Down Relief via 8055A/B",dest:"SN127",asp:"Main",ind:"Position 4"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN109",dir:"DOWN",line:"Down Relief via 8059A/B",dest:"SN127",asp:"Main",ind:"Position 4"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN109",dir:"DOWN",line:"Crossrail Depot Line 1",dest:"SN129",asp:"Main",ind:"Position 5"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN111",dir:"DOWN",line:"Down Relief",dest:"SN127",asp:"Main",ind:"-----"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN111",dir:"DOWN",line:"Crossrail Depot Line 1",dest:"SN129",asp:"Main",ind:"Position 4"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN113",dir:"DOWN",line:"Down Relief",dest:"SN127",asp:"Main",ind:"-----"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN113",dir:"DOWN",line:"Crossrail Depot Line 1",dest:"SN129",asp:"Main",ind:"Position 4"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN115",dir:"DOWN",line:"Crossrail Depot Line 1",dest:"SN129",asp:"Main",ind:"-----"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN117",dir:"DOWN",line:"Crossrail Depot Line 1",dest:"SN129",asp:"Main",ind:"1 (SI)"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN117",dir:"DOWN",line:"Crossrail Depot Line 2",dest:"SN131",asp:"Main",ind:"2 (SI)"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN114",dir:"UP",line:"Line 6",dest:"SN112",asp:"Main",ind:"-----"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN114",dir:"UP",line:"Line 5",dest:"SN110",asp:"Main",ind:"Position 4"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN114",dir:"UP",line:"Line 4",dest:"SN108",asp:"Main",ind:"Position 5"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN114",dir:"UP",line:"Line 3",dest:"SN106",asp:"Main",ind:"Position 6"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN118",dir:"UP",line:"Line 3",dest:"SN106",asp:"Main",ind:"Position 2"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN118",dir:"UP",line:"Line 2",dest:"SN104",asp:"Main",ind:"Position 1"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN118",dir:"UP",line:"Line 1",dest:"SN102",asp:"Main",ind:"-----"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN120",dir:"UP",line:"Line 5",dest:"SN110",asp:"Main",ind:"Position 3"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN120",dir:"UP",line:"Line 4",dest:"SN108",asp:"Main",ind:"Position 2"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN120",dir:"UP",line:"Line 3",dest:"SN106",asp:"Main",ind:"Position 1"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN120",dir:"UP",line:"Line 2",dest:"SN104",asp:"Main",ind:"-----"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN122",dir:"UP",line:"Crossrail Depot Line 1",dest:"SN94",asp:"Main",ind:"D (SI)"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN122",dir:"UP",line:"Line 6",dest:"SN112",asp:"Main",ind:"6 (SI)"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN122",dir:"UP",line:"Line 5",dest:"SN110",asp:"Main",ind:"5 (SI)"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN122",dir:"UP",line:"Line 4",dest:"SN108",asp:"Main",ind:"4 (SI)"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN122",dir:"UP",line:"Line 3",dest:"SN106",asp:"Main",ind:"3 (SI)"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN126",dir:"UP",line:"Line 5",dest:"SN110",asp:"Main",ind:"Position 1"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN126",dir:"UP",line:"Line 4",dest:"SN108",asp:"Main",ind:"-----"},
+  {loc:"Ladbroke Grove",mile:"1m 64c-73c",sig:"SN126",dir:"UP",line:"Line 3",dest:"SN106",asp:"Main",ind:"Position 4"},
+  // ── KENSAL GREEN (2m 06c) ──
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN125",dir:"DOWN",line:"North Pole Line B",dest:"SN101",asp:"Main",ind:"Position 3"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN125",dir:"DOWN",line:"North Pole Line A",dest:"SN103",asp:"Main",ind:"Position 2"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN125",dir:"DOWN",line:"Engine & Carriage Line",dest:"SN133",asp:"Main",ind:"Position 1"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN125",dir:"DOWN",line:"Down Main",dest:"SN135",asp:"Main",ind:"-----"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN127",dir:"DOWN",line:"Down Relief",dest:"SN137",asp:"Main",ind:"-----"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN127",dir:"DOWN",line:"Carriage Line",dest:"SN139",asp:"Main",ind:"Position 4"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN127",dir:"DOWN",line:"Carriage Line",dest:"SN6069",asp:"PL",ind:"C (MI)"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN129",dir:"DOWN",line:"Crossrail Depot Line 1",dest:"SN141",asp:"Main",ind:"1 (SI)"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN131",dir:"DOWN",line:"Crossrail Depot Line 1",dest:"SN141",asp:"Main",ind:"1 (SI)"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN129",dir:"DOWN",line:"Crossrail Depot Line 1",dest:"SN141",asp:"PL",ind:"1 (MI)"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN131",dir:"DOWN",line:"Crossrail Depot Line 1",dest:"SN141",asp:"PL",ind:"1 (MI)"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN129",dir:"DOWN",line:"Crossrail Depot Line 2",dest:"SN145",asp:"Main",ind:"2 (SI)"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN131",dir:"DOWN",line:"Crossrail Depot Line 2",dest:"SN145",asp:"Main",ind:"2 (SI)"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN129",dir:"DOWN",line:"Crossrail Depot Line 2",dest:"SN145",asp:"PL",ind:"2 (MI)"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN131",dir:"DOWN",line:"Crossrail Depot Line 2",dest:"SN145",asp:"PL",ind:"2 (MI)"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN6067",dir:"UP",line:"Carriage Line",dest:"SN6069",asp:"PL",ind:"C (MI)"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN6067",dir:"UP",line:"Engine Siding",dest:"SN6071",asp:"PL",ind:"ES (MI)"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN6069",dir:"UP",line:"Carriage Line",dest:"SN139",asp:"PL",ind:"-----"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN6071",dir:"UP",line:"Carriage Line",dest:"SN139",asp:"PL",ind:"-----"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN128",dir:"UP",line:"Crossrail Depot Line 2",dest:"SN124",asp:"Main",ind:"2 (SI)"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN130",dir:"UP",line:"Crossrail Depot Line 2",dest:"SN124",asp:"Main",ind:"2 (SI)"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN128",dir:"UP",line:"Crossrail Depot Line 1",dest:"SN122",asp:"Main",ind:"1 (SI)"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN130",dir:"UP",line:"Crossrail Depot Line 1",dest:"SN122",asp:"Main",ind:"1 (SI)"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN132",dir:"UP",line:"Neck Buffer stop",dest:"—",asp:"PL",ind:"-----"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN132",dir:"UP",line:"Up Relief",dest:"SN114",asp:"Main",ind:"U (SI)"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN132",dir:"UP",line:"Down Relief",dest:"SN126",asp:"Main",ind:"X (SI)"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN134",dir:"UP",line:"Up Relief",dest:"SN14",asp:"Main",ind:"-----"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN134",dir:"UP",line:"Down Relief",dest:"SN126",asp:"Main",ind:"Position 4"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN136",dir:"UP",line:"Engine Siding",dest:"SN6068",asp:"PL",ind:"ES (MI)"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN136",dir:"UP",line:"Carriage Line",dest:"SN132",asp:"Main",ind:"-----"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN136",dir:"UP",line:"Carriage Line",dest:"SN132",asp:"PL",ind:"C (MI)"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN138",dir:"UP",line:"Crossrail Depot Line 1",dest:"SN130",asp:"Main",ind:"1 (SI)"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN138",dir:"UP",line:"Crossrail Depot Line 1",dest:"SN130",asp:"PL",ind:"1 (MI)"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN138",dir:"UP",line:"Engine & Carriage Line",dest:"SN118",asp:"Main",ind:"E (SI)"},
+  {loc:"Kensal Green",mile:"2m 06c",sig:"SN6068",dir:"UP",line:"Neck Buffer stop",dest:"—",asp:"PL",ind:"-----"},
+  // ── OLD OAK COMMON EAST (2m 62c) ──
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN135",dir:"DOWN",line:"Down Main",dest:"SN135",asp:"Main",ind:"-----"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN133",dir:"DOWN",line:"E&C Line",dest:"SN142",asp:"Main",ind:"E (SI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN141",dir:"DOWN",line:"E&C Line",dest:"SN142",asp:"Main",ind:"E (SI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN133",dir:"DOWN",line:"Crossrail Depot Line 1",dest:"CR311",asp:"Main",ind:"1 (SI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN141",dir:"DOWN",line:"Crossrail Depot Line 1",dest:"CR311",asp:"Main",ind:"1 (SI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN133",dir:"DOWN",line:"Crossrail Depot Line 2",dest:"CR313",asp:"Main",ind:"2 (SI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN141",dir:"DOWN",line:"Crossrail Depot Line 2",dest:"CR313",asp:"Main",ind:"2 (SI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN139",dir:"DOWN",line:"Down Relief",dest:"SN153",asp:"Main",ind:"DR (MI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN139",dir:"DOWN",line:"Reception Line 1",dest:"SN157",asp:"Main",ind:"R (SI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN139",dir:"DOWN",line:"Reception Line 1",dest:"SN6109",asp:"PL",ind:"R1 (MI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN139",dir:"DOWN",line:"Reception Line 2",dest:"SN6111",asp:"PL",ind:"R2 (MI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN139",dir:"DOWN",line:"Back Line",dest:"SN6083",asp:"PL",ind:"SS (MI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN143",dir:"DOWN",line:"Reception Line 1",dest:"SN157",asp:"Main",ind:"R (SI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN143",dir:"DOWN",line:"Reception Line 1",dest:"SN6109",asp:"PL",ind:"R1 (MI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN143",dir:"DOWN",line:"Reception Line 2",dest:"SN6111",asp:"PL",ind:"R2 (MI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN143",dir:"DOWN",line:"Back Line",dest:"SN6083",asp:"PL",ind:"SS (MI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN143",dir:"DOWN",line:"Washer By-pass",dest:"CR315",asp:"Main",ind:"Y (SI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN6083",dir:"DOWN",line:"Back Line",dest:"CR321",asp:"PL",ind:"BKL (MI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN138",dir:"UP",line:"Crossrail Depot Line 1",dest:"SN130",asp:"Main",ind:"1 (SI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN140",dir:"UP",line:"Crossrail Depot Line 1",dest:"SN130",asp:"Main",ind:"1 (SI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN138",dir:"UP",line:"Crossrail Depot Line 1",dest:"SN130",asp:"PL",ind:"1 (MI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN140",dir:"UP",line:"Crossrail Depot Line 1",dest:"SN130",asp:"PL",ind:"1 (MI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN138",dir:"UP",line:"E&C Line",dest:"SN118",asp:"Main",ind:"E (SI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN140",dir:"UP",line:"E&C Line",dest:"SN118",asp:"Main",ind:"E (SI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN142",dir:"UP",line:"Crossrail Depot Line 2",dest:"SN128",asp:"Main",ind:"2 (SI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN142",dir:"UP",line:"Crossrail Depot Line 2",dest:"SN128",asp:"PL",ind:"2 (MI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN142",dir:"UP",line:"Crossrail Depot Line 1",dest:"SN130",asp:"Main",ind:"1 (SI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN142",dir:"UP",line:"Crossrail Depot Line 1",dest:"SN130",asp:"PL",ind:"1 (MI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN142",dir:"UP",line:"E&C Line",dest:"SN118",asp:"Main",ind:"E (SI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN144",dir:"UP",line:"Carriage Line",dest:"SN136",asp:"Main",ind:"Position 1"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN144",dir:"UP",line:"Up Relief",dest:"SN134",asp:"Main",ind:"-----"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN154",dir:"UP",line:"E&C Line",dest:"SN138",asp:"Main",ind:"E (SI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN154",dir:"UP",line:"Carriage Line",dest:"SN136",asp:"Main",ind:"C (SI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN154",dir:"UP",line:"Carriage Line",dest:"SN136",asp:"PL",ind:"C (MI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN154",dir:"UP",line:"Reception Line 1",dest:"SN6072",asp:"PL",ind:"-----"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN154",dir:"UP",line:"Up Relief",dest:"SN144",asp:"Main",ind:"U (SI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN156",dir:"UP",line:"Carriage Line 1",dest:"SN132",asp:"Main",ind:"Position 1"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN156",dir:"UP",line:"Up Relief",dest:"SN144",asp:"Main",ind:"-----"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN6072",dir:"UP",line:"Engine & Carriage Line",dest:"SN138",asp:"PL",ind:"E (MI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN6072",dir:"UP",line:"Carriage Line",dest:"SN136",asp:"PL",ind:"C (MI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN6080",dir:"UP",line:"Engine & Carriage Line",dest:"SN138",asp:"PL",ind:"E (MI)"},
+  {loc:"Old Oak Common East",mile:"2m 62c",sig:"SN6080",dir:"UP",line:"Carriage Line",dest:"SN136",asp:"PL",ind:"C (MI)"},
+  // ── OLD OAK COMMON WEST (3m 20c) ──
+  {loc:"Old Oak Common West",mile:"3m 20c",sig:"SN151",dir:"DOWN",line:"Down Main",dest:"—",asp:"Main",ind:"-----"},
+  {loc:"Old Oak Common West",mile:"3m 20c",sig:"SN153",dir:"DOWN",line:"Down Relief",dest:"SN163",asp:"Main",ind:"-----"},
+  {loc:"Old Oak Common West",mile:"3m 20c",sig:"SN153",dir:"DOWN",line:"Reception Line 1",dest:"SN169",asp:"Main",ind:"Position 4"},
+  {loc:"Old Oak Common West",mile:"3m 20c",sig:"SN153",dir:"DOWN",line:"Reception Line 1",dest:"SN169",asp:"PL",ind:"-----"},
+  {loc:"Old Oak Common West",mile:"3m 20c",sig:"SN157",dir:"DOWN",line:"Reception Line 1",dest:"SN169",asp:"Main",ind:"R (SI)"},
+  {loc:"Old Oak Common West",mile:"3m 20c",sig:"SN157",dir:"DOWN",line:"Reception Line 1",dest:"SN169",asp:"PL",ind:"R (MI)"},
+  {loc:"Old Oak Common West",mile:"3m 20c",sig:"SN161",dir:"DOWN",line:"Reception Line 1",dest:"SN169",asp:"Main",ind:"R (MI)"},
+  {loc:"Old Oak Common West",mile:"3m 20c",sig:"SN162",dir:"UP",line:"Reception Line 1",dest:"SN154",asp:"Main",ind:"-----"},
+  // ── ACTON EAST (4m 07c) ──
+  {loc:"Acton East",mile:"4m 07c",sig:"SN179",dir:"DOWN",line:"Down Main",dest:"—",asp:"Main",ind:"-----"},
+  {loc:"Acton East",mile:"4m 07c",sig:"SN177",dir:"UP",line:"Down Relief",dest:"SN187",asp:"Main",ind:"R (SI)"},
+  {loc:"Acton East",mile:"4m 07c",sig:"SN177",dir:"UP",line:"Acton Dive Under Line",dest:"SN6137",asp:"PL",ind:"X (MI)"},
+  {loc:"Acton East",mile:"4m 07c",sig:"SN177",dir:"UP",line:"Down Poplar",dest:"SN197",asp:"Main",ind:"D (SI)"},
+  {loc:"Acton East",mile:"4m 07c",sig:"SN177",dir:"UP",line:"Down Poplar",dest:"SN197",asp:"PL",ind:"D (MI)"},
+  {loc:"Acton East",mile:"4m 07c",sig:"SN177",dir:"UP",line:"Up Poplar",dest:"SN195",asp:"Main",ind:"U (SI)"},
+  {loc:"Acton East",mile:"4m 07c",sig:"SN177",dir:"UP",line:"Reception Line 1",dest:"SN193",asp:"Main",ind:"1 (SI)"},
+  {loc:"Acton East",mile:"4m 07c",sig:"SN177",dir:"UP",line:"Reception Line 1",dest:"SN193",asp:"PL",ind:"1 (MI)"},
+  {loc:"Acton East",mile:"4m 07c",sig:"SN177",dir:"UP",line:"Reception Line 2",dest:"—",asp:"PL",ind:"2 (MI)"},
+  {loc:"Acton East",mile:"4m 07c",sig:"SN177",dir:"UP",line:"Reception Line 3",dest:"—",asp:"PL",ind:"3 (MI)"},
+  {loc:"Acton East",mile:"4m 07c",sig:"SN6131",dir:"UP",line:"Down Relief",dest:"SN187",asp:"PL",ind:"R (MI)"},
+  {loc:"Acton East",mile:"4m 07c",sig:"SN6131",dir:"UP",line:"Acton Dive Under Line",dest:"SN6137",asp:"PL",ind:"X (MI)"},
+  {loc:"Acton East",mile:"4m 07c",sig:"SN6131",dir:"UP",line:"Down Poplar",dest:"SN197",asp:"PL",ind:"D (MI)"},
+  {loc:"Acton East",mile:"4m 07c",sig:"SN6131",dir:"UP",line:"Up Poplar",dest:"SN195",asp:"PL",ind:"U (MI)"},
+  {loc:"Acton East",mile:"4m 07c",sig:"SN6131",dir:"UP",line:"Reception Line 1",dest:"SN193",asp:"PL",ind:"1 (MI)"},
+  {loc:"Acton East",mile:"4m 07c",sig:"SN6131",dir:"UP",line:"Reception Line 2",dest:"—",asp:"PL",ind:"2 (MI)"},
+  {loc:"Acton East",mile:"4m 07c",sig:"SN6131",dir:"UP",line:"Reception Line 3",dest:"—",asp:"PL",ind:"3 (MI)"},
+  {loc:"Acton East",mile:"4m 07c",sig:"SN6135",dir:"UP",line:"Reception 1",dest:"—",asp:"PL",ind:"R1 (MI)"},
+  {loc:"Acton East",mile:"4m 07c",sig:"SN6135",dir:"UP",line:"Reception 2",dest:"—",asp:"PL",ind:"R2 (MI)"},
+  {loc:"Acton East",mile:"4m 07c",sig:"SN6135",dir:"UP",line:"Reception 3",dest:"—",asp:"PL",ind:"R3 (MI)"},
+  {loc:"Acton East",mile:"4m 07c",sig:"SN180",dir:"UP",line:"Spur Stop block",dest:"—",asp:"PL",ind:"-----"},
+  {loc:"Acton East",mile:"4m 07c",sig:"SN180",dir:"UP",line:"Up Poplar",dest:"AW146",asp:"Main",ind:"-----"},
+  {loc:"Acton East",mile:"4m 07c",sig:"SN184",dir:"UP",line:"Spur Stop block",dest:"—",asp:"PL",ind:"-----"},
+  {loc:"Acton East",mile:"4m 07c",sig:"SN184",dir:"UP",line:"Up Poplar",dest:"AW146",asp:"Main",ind:"-----"},
+  {loc:"Acton East",mile:"4m 07c",sig:"SN188",dir:"UP",line:"Spur Stop block",dest:"—",asp:"PL",ind:"-----"},
+  {loc:"Acton East",mile:"4m 07c",sig:"SN188",dir:"UP",line:"Up Poplar",dest:"AW146",asp:"Main",ind:"-----"},
+  {loc:"Acton East",mile:"4m 07c",sig:"SN6128",dir:"UP",line:"Up Poplar",dest:"AW146",asp:"PL",ind:"P (MI)"},
+  {loc:"Acton East",mile:"4m 07c",sig:"SN6128",dir:"UP",line:"Up Relief",dest:"SN174",asp:"PL",ind:"R (MI)"},
+  // ── FRIARS JUNCTION (3m 53c) ──
+  {loc:"Friars Junction",mile:"3m 53c",sig:"SN174",dir:"UP",line:"Reception Line 1",dest:"SN162",asp:"Main",ind:"Position 1"},
+  {loc:"Friars Junction",mile:"3m 53c",sig:"SN174",dir:"UP",line:"Reception Line 1",dest:"SN162",asp:"PL",ind:"Position 1"},
+  {loc:"Friars Junction",mile:"3m 53c",sig:"SN174",dir:"UP",line:"Up Relief",dest:"SN164",asp:"Main",ind:"-----"},
+  {loc:"Friars Junction",mile:"3m 53c",sig:"SN6122",dir:"UP",line:"Reception Line 1",dest:"SN162",asp:"PL",ind:"-----"},
+  {loc:"Friars Junction",mile:"3m 53c",sig:"SN6122",dir:"UP",line:"Up Relief",dest:"SN164",asp:"PL",ind:"-----"},
+  // ── ACTON WEST (5m 00c) ──
+  {loc:"Acton West",mile:"5m 00c",sig:"SN197",dir:"DOWN",line:"Down Main",dest:"SN207",asp:"Main",ind:"M (SI)"},
+  {loc:"Acton West",mile:"5m 00c",sig:"SN197",dir:"DOWN",line:"Down Relief",dest:"SN203",asp:"Main",ind:"R (SI)"},
+  {loc:"Acton West",mile:"5m 00c",sig:"SN199",dir:"DOWN",line:"Down Main",dest:"SN207",asp:"Main",ind:"Position 1"},
+  {loc:"Acton West",mile:"5m 00c",sig:"SN199",dir:"DOWN",line:"Down Relief",dest:"SN203",asp:"Main",ind:"-----"},
+  {loc:"Acton West",mile:"5m 00c",sig:"SN205",dir:"DOWN",line:"Down Main",dest:"SN207",asp:"Main",ind:"M (SI)"},
+  {loc:"Acton West",mile:"5m 00c",sig:"SN205",dir:"DOWN",line:"Down Relief",dest:"SN203",asp:"Main",ind:"R (SI)"},
+  {loc:"Acton West",mile:"5m 00c",sig:"SN6133",dir:"DOWN",line:"Down Main",dest:"SN207",asp:"PL",ind:"M (MI)"},
+  {loc:"Acton West",mile:"5m 00c",sig:"SN6133",dir:"DOWN",line:"Down Relief",dest:"SN203",asp:"PL",ind:"R (MI)"},
+  {loc:"Acton West",mile:"5m 00c",sig:"SN6145",dir:"DOWN",line:"Down Main",dest:"SN207",asp:"PL",ind:"-----"},
+  {loc:"Acton West",mile:"5m 00c",sig:"SN193",dir:"UP",line:"Up Poplar",dest:"SN205",asp:"Main",ind:"-----"},
+  {loc:"Acton West",mile:"5m 00c",sig:"SN193",dir:"UP",line:"Headshunt Stop block",dest:"—",asp:"PL",ind:"-----"},
+  {loc:"Acton West",mile:"5m 00c",sig:"SN200",dir:"UP",line:"Acton Yard",dest:"—",asp:"PL",ind:"Y (MI)"},
+  {loc:"Acton West",mile:"5m 00c",sig:"SN200",dir:"UP",line:"Reception 3",dest:"SN180",asp:"PL",ind:"3 (MI)"},
+  {loc:"Acton West",mile:"5m 00c",sig:"SN200",dir:"UP",line:"Reception 2",dest:"SN188",asp:"PL",ind:"2 (MI)"},
+  {loc:"Acton West",mile:"5m 00c",sig:"SN200",dir:"UP",line:"Reception 1",dest:"SN184",asp:"Main",ind:"1 (SI)"},
+  {loc:"Acton West",mile:"5m 00c",sig:"SN200",dir:"UP",line:"Reception 1",dest:"SN184",asp:"PL",ind:"1 (MI)"},
+  {loc:"Acton West",mile:"5m 00c",sig:"SN202",dir:"UP",line:"Acton Dive Under Line",dest:"SN190",asp:"Main",ind:"Position 2"},
+  {loc:"Acton West",mile:"5m 00c",sig:"SN202",dir:"UP",line:"Up Poplar via 8133(R)",dest:"SN200",asp:"Main",ind:"Position 1"},
+  {loc:"Acton West",mile:"5m 00c",sig:"SN202",dir:"UP",line:"Up Poplar via 8131A/B(R)",dest:"SN200",asp:"Main",ind:"Position 1"},
+  {loc:"Acton West",mile:"5m 00c",sig:"SN202",dir:"UP",line:"Up Relief",dest:"SN192",asp:"Main",ind:"-----"},
+  {loc:"Acton West",mile:"5m 00c",sig:"SN204",dir:"UP",line:"Up Poplar",dest:"SN200",asp:"Main",ind:"Position 2"},
+  {loc:"Acton West",mile:"5m 00c",sig:"SN204",dir:"UP",line:"Up Relief",dest:"SN192",asp:"Main",ind:"Position 1"},
+  {loc:"Acton West",mile:"5m 00c",sig:"SN204",dir:"UP",line:"Up Main",dest:"SN194",asp:"Main",ind:"-----"},
+  {loc:"Acton West",mile:"5m 00c",sig:"SN220",dir:"UP",line:"Up Poplar",dest:"SN200",asp:"Main",ind:"P (SI)"},
+  {loc:"Acton West",mile:"5m 00c",sig:"SN220",dir:"UP",line:"Up Relief",dest:"SN192",asp:"Main",ind:"R (SI)"},
+  {loc:"Acton West",mile:"5m 00c",sig:"SN6146",dir:"UP",line:"Up Poplar",dest:"SN200",asp:"PL",ind:"P (MI)"},
+  {loc:"Acton West",mile:"5m 00c",sig:"SN6146",dir:"UP",line:"Up Relief",dest:"SN192",asp:"PL",ind:"R (MI)"},
+  {loc:"Acton West",mile:"5m 00c",sig:"SN6146",dir:"UP",line:"Up Main",dest:"SN194",asp:"PL",ind:"M (MI)"},
+  // ── EALING BROADWAY (5m 56c) ──
+  {loc:"Ealing Broadway",mile:"5m 56c",sig:"SN207",dir:"DOWN",line:"Down Main",dest:"—",asp:"Main",ind:"-----"},
+  // ── HANWELL BRIDGE (8m 00c) ──
+  {loc:"Hanwell Bridge",mile:"8m 00c",sig:"SN233",dir:"DOWN",line:"Down Relief",dest:"SN239",asp:"Main",ind:"-----"},
+  {loc:"Hanwell Bridge",mile:"8m 00c",sig:"SN233",dir:"DOWN",line:"Hanwell Dn Goods Loop",dest:"SN241",asp:"Main",ind:"Position 4"},
+  {loc:"Hanwell Bridge",mile:"8m 00c",sig:"SN241",dir:"UP",line:"Hanwell Up Goods Loop",dest:"SN245",asp:"Main",ind:"-----"},
+  {loc:"Hanwell Bridge",mile:"8m 00c",sig:"SN241",dir:"UP",line:"Hanwell Up Goods Loop",dest:"SN245",asp:"PL",ind:"UG (MI)"},
+  {loc:"Hanwell Bridge",mile:"8m 00c",sig:"SN241",dir:"UP",line:"Hanwell Dn Goods Loop",dest:"SN247",asp:"Main",ind:"Position 4"},
+  {loc:"Hanwell Bridge",mile:"8m 00c",sig:"SN241",dir:"UP",line:"Hanwell Dn Goods Loop",dest:"SN247",asp:"PL",ind:"Position 4"},
+  {loc:"Hanwell Bridge",mile:"8m 00c",sig:"SN241",dir:"UP",line:"Sidings",dest:"SN6169",asp:"PL",ind:"S (MI)"},
+  {loc:"Hanwell Bridge",mile:"8m 00c",sig:"SN6167",dir:"UP",line:"Hanwell Dn Goods Loop",dest:"SN241",asp:"PL",ind:"-----"},
+  {loc:"Hanwell Bridge",mile:"8m 00c",sig:"SN236",dir:"UP",line:"Spur Stop block",dest:"—",asp:"PL",ind:"-----"},
+  {loc:"Hanwell Bridge",mile:"8m 00c",sig:"SN236",dir:"UP",line:"Up Relief",dest:"SN232",asp:"Main",ind:"-----"},
+  {loc:"Hanwell Bridge",mile:"8m 00c",sig:"SN240",dir:"UP",line:"Hanwell Dn Goods Loop",dest:"SN236",asp:"PL",ind:"-----"},
+  {loc:"Hanwell Bridge",mile:"8m 00c",sig:"SN242",dir:"UP",line:"Hanwell Dn Goods Loop",dest:"SN236",asp:"PL",ind:"-----"},
+  {loc:"Hanwell Bridge",mile:"8m 00c",sig:"SN6168",dir:"UP",line:"Hanwell Dn Goods Loop",dest:"SN236",asp:"PL",ind:"-----"},
+  // ── SOUTHALL EAST JUNCTION (8m 62c) ──
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN243",dir:"DOWN",line:"Down Brentford Sidings",dest:"SN261",asp:"PL",ind:"DS (MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN243",dir:"DOWN",line:"Up Brentford Loop",dest:"SN259",asp:"Main",ind:"Position 3"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN243",dir:"DOWN",line:"Up Brentford Loop",dest:"SN259",asp:"PL",ind:"Position 3"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN243",dir:"DOWN",line:"Southall West Loop",dest:"SN257",asp:"Main",ind:"Position 2"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN243",dir:"DOWN",line:"Down Main",dest:"SN255",asp:"Main",ind:"Position 1"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN243",dir:"DOWN",line:"Down Relief",dest:"SN253",asp:"Main",ind:"-----"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN245",dir:"DOWN",line:"Down Brentford Sidings",dest:"SN261",asp:"PL",ind:"DS (MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN245",dir:"DOWN",line:"Up Brentford Loop",dest:"SN259",asp:"Main",ind:"UB (SI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN245",dir:"DOWN",line:"Up Brentford Loop",dest:"SN259",asp:"PL",ind:"UB (MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN245",dir:"DOWN",line:"Southall West Loop",dest:"SN257",asp:"Main",ind:"WL (SI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN245",dir:"DOWN",line:"Down Main",dest:"SN255",asp:"Main",ind:"DM (SI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN245",dir:"DOWN",line:"Down Relief",dest:"SN253",asp:"Main",ind:"DR (SI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN245",dir:"DOWN",line:"Hanwell Up Goods Loop",dest:"SN251",asp:"Main",ind:"UG (SI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN245",dir:"DOWN",line:"Hanwell Up Goods Loop",dest:"SN6171",asp:"PL",ind:"-----"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN247",dir:"DOWN",line:"Hanwell Up Goods Loop",dest:"SN251",asp:"PL",ind:"-----"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN249",dir:"DOWN",line:"Down Brentford Sidings",dest:"SN261",asp:"PL",ind:"DS (MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN249",dir:"DOWN",line:"Up Brentford Loop",dest:"SN259",asp:"Main",ind:"Position 2"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN249",dir:"DOWN",line:"Up Brentford Loop",dest:"SN259",asp:"PL",ind:"2 (MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN249",dir:"DOWN",line:"Southall West Loop",dest:"SN257",asp:"Main",ind:"Position 1"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN249",dir:"DOWN",line:"Down Main",dest:"SN255",asp:"Main",ind:"-----"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN251",dir:"DOWN",line:"Down Relief",dest:"SN253",asp:"Main",ind:"-----"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN251",dir:"DOWN",line:"Spur Stop block",dest:"—",asp:"PL",ind:"-----"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN6169",dir:"DOWN",line:"Up Goods Loop",dest:"SN251",asp:"PL",ind:"-----"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN6171",dir:"DOWN",line:"Up Goods Loop",dest:"SN251",asp:"PL",ind:"-----"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN6175",dir:"DOWN",line:"Down Brentford Sidings",dest:"SN261",asp:"PL",ind:"DS (MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN6177",dir:"DOWN",line:"Down Brentford Sidings",dest:"SN261",asp:"PL",ind:"DS (MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN6175",dir:"DOWN",line:"Up Brentford Loop",dest:"SN259",asp:"PL",ind:"UB (MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN6177",dir:"DOWN",line:"Up Brentford Loop",dest:"SN259",asp:"PL",ind:"UB (MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN6175",dir:"DOWN",line:"Southall West Loop",dest:"SN257",asp:"PL",ind:"WL (MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN6177",dir:"DOWN",line:"Southall West Loop",dest:"SN257",asp:"PL",ind:"WL (MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN248",dir:"UP",line:"Hanwell Bridge Sidings Stop block",dest:"—",asp:"PL",ind:"S (MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN248",dir:"UP",line:"Hanwell Dn Goods Loop",dest:"SN242",asp:"Main",ind:"Position 3"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN248",dir:"UP",line:"Hanwell Dn Goods Loop",dest:"SN242",asp:"PL",ind:"Position 3"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN248",dir:"UP",line:"Up Goods Loop via 8176A/B (40mph)",dest:"SN240",asp:"Main",ind:"Position 2"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN248",dir:"UP",line:"Up Goods Loop via 8176A/B (40mph)",dest:"SN240",asp:"PL",ind:"Position 2"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN248",dir:"UP",line:"Up Goods Loop via 8170A/B (15mph)",dest:"SN240",asp:"Main",ind:"Position 1"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN248",dir:"UP",line:"Up Goods Loop via 8170A/B (15mph)",dest:"SN240",asp:"PL",ind:"Position 1"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN248",dir:"UP",line:"Up Relief",dest:"SN244",asp:"Main",ind:"-----"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN250",dir:"UP",line:"Hanwell Up Goods Loop",dest:"SN240",asp:"Main",ind:"UG (MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN250",dir:"UP",line:"Hanwell Up Goods Loop",dest:"SN240",asp:"PL",ind:"UG (MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN250",dir:"UP",line:"Up Relief",dest:"SN244",asp:"Main",ind:"UR (MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN250",dir:"UP",line:"Up Main",dest:"SN246",asp:"Main",ind:"M (MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN250",dir:"UP",line:"East Sidings Stop Board",dest:"—",asp:"PL",ind:"S (MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN250",dir:"UP",line:"Brentford Branch",dest:"—",asp:"PL",ind:"B (MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN252",dir:"UP",line:"Up Relief",dest:"SN244",asp:"Main",ind:"Position 2"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN252",dir:"UP",line:"Up Main",dest:"SN246",asp:"Main",ind:"Position 1"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN254",dir:"UP",line:"Hanwell Up Goods Loop",dest:"SN240",asp:"Main",ind:"Position 2"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN254",dir:"UP",line:"Hanwell Up Goods Loop",dest:"SN240",asp:"PL",ind:"UG (MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN254",dir:"UP",line:"Up Relief",dest:"SN244",asp:"Main",ind:"Position 1"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN254",dir:"UP",line:"Up Main",dest:"SN246",asp:"Main",ind:"-----"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN256",dir:"UP",line:"Up Goods Loop",dest:"SN240",asp:"Main",ind:"UG (MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN256",dir:"UP",line:"Up Goods Loop",dest:"SN240",asp:"PL",ind:"UG (MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN256",dir:"UP",line:"Up Relief",dest:"SN244",asp:"Main",ind:"UR (MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN256",dir:"UP",line:"Up Main",dest:"SN246",asp:"Main",ind:"M(MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN256",dir:"UP",line:"East Sidings Stop Board",dest:"—",asp:"PL",ind:"S (MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN256",dir:"UP",line:"Brentford Branch",dest:"—",asp:"PL",ind:"B (MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN6184",dir:"UP",line:"Up Goods Loop",dest:"SN240",asp:"PL",ind:"UG (MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN6184",dir:"UP",line:"Up Relief",dest:"SN244",asp:"PL",ind:"UR (MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN6184",dir:"UP",line:"Up Main",dest:"SN246",asp:"PL",ind:"M(MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN6184",dir:"UP",line:"East Sidings Stop Board",dest:"—",asp:"PL",ind:"S (MI)"},
+  {loc:"Southall East Junction",mile:"8m 62c",sig:"SN6184",dir:"UP",line:"Brentford Branch",dest:"—",asp:"PL",ind:"B (MI)"},
+  // ── SOUTHALL WEST JUNCTION (9m 70c) ──
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN255",dir:"DOWN",line:"Down Main",dest:"SN271",asp:"Main",ind:"-----"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN255",dir:"DOWN",line:"Down Relief",dest:"SN273",asp:"Main",ind:"Position 4"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN255",dir:"DOWN",line:"Up Relief",dest:"SN275",asp:"Main",ind:"Position 5"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN255",dir:"DOWN",line:"Up Relief",dest:"SN6189",asp:"PL",ind:"-----"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN255",dir:"DOWN",line:"Hayes Up Goods Loop",dest:"SN279",asp:"Main",ind:"Position 6"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN257",dir:"DOWN",line:"West Sidings Stop block",dest:"—",asp:"PL",ind:"S (MI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN261",dir:"DOWN",line:"West Sidings Stop block",dest:"—",asp:"PL",ind:"S (MI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN263",dir:"DOWN",line:"West Sidings Stop block",dest:"—",asp:"PL",ind:"S (MI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN257",dir:"DOWN",line:"Down Main",dest:"SN271",asp:"Main",ind:"M (SI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN261",dir:"DOWN",line:"Down Main",dest:"SN271",asp:"Main",ind:"M (SI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN263",dir:"DOWN",line:"Down Main",dest:"SN271",asp:"Main",ind:"M (SI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN257",dir:"DOWN",line:"Down Relief",dest:"SN273",asp:"Main",ind:"DR (SI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN261",dir:"DOWN",line:"Down Relief",dest:"SN273",asp:"Main",ind:"DR (SI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN263",dir:"DOWN",line:"Down Relief",dest:"SN273",asp:"Main",ind:"DR (SI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN257",dir:"DOWN",line:"Up Relief",dest:"SN275",asp:"Main",ind:"UR (MI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN257",dir:"DOWN",line:"Up Relief",dest:"SN6189",asp:"PL",ind:"-----"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN257",dir:"DOWN",line:"Hayes Up Goods Loop",dest:"SN279",asp:"Main",ind:"UG (MI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN259",dir:"DOWN",line:"West Sidings Stop block",dest:"—",asp:"PL",ind:"S (MI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN259",dir:"DOWN",line:"Down Main",dest:"SN271",asp:"PL",ind:"M (MI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN259",dir:"DOWN",line:"Down Relief",dest:"SN273",asp:"PL",ind:"DR (MI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN259",dir:"DOWN",line:"Up Relief",dest:"SN275",asp:"PL",ind:"UR (MI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN259",dir:"DOWN",line:"Up Relief",dest:"SN6189",asp:"PL",ind:"-----"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN259",dir:"DOWN",line:"Hayes Up Goods Loop",dest:"SN279",asp:"PL",ind:"UG (MI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN265",dir:"DOWN",line:"Down Relief",dest:"SN273",asp:"Main",ind:"-----"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN265",dir:"DOWN",line:"Up Relief",dest:"SN275",asp:"Main",ind:"Position 4"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN265",dir:"DOWN",line:"Up Relief",dest:"SN6189",asp:"PL",ind:"-----"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN265",dir:"DOWN",line:"Hayes Up Goods Loop",dest:"SN279",asp:"Main",ind:"Position 5"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN6189",dir:"UP",line:"Up Relief",dest:"SN275",asp:"PL",ind:"-----"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN6189",dir:"UP",line:"Hayes Up Goods Loop",dest:"SN6191",asp:"PL",ind:"-----"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN6191",dir:"UP",line:"Hayes Up Goods Loop",dest:"SN279",asp:"PL",ind:"-----"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN6191",dir:"UP",line:"Tarmac Sidings",dest:"SN6195",asp:"PL",ind:"-----"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN270",dir:"UP",line:"Up Main",dest:"SN254",asp:"Main",ind:"-----"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN270",dir:"UP",line:"Down Main",dest:"SN252",asp:"Main",ind:"Position 4"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN270",dir:"UP",line:"Southall West Loop",dest:"SN250",asp:"Main",ind:"Position 5"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN270",dir:"UP",line:"Up Brentford Siding",dest:"SN256",asp:"Main",ind:"Position 6"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN270",dir:"UP",line:"Up Brentford Siding",dest:"SN256",asp:"PL",ind:"Position 6"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN270",dir:"UP",line:"Down Brentford Siding",dest:"SN6184",asp:"PL",ind:"DB (MI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN270",dir:"UP",line:"West Yard",dest:"—",asp:"PL",ind:"WY (MI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN272",dir:"UP",line:"Up Relief",dest:"SN266",asp:"Main",ind:"UR (SI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN272",dir:"UP",line:"Up Main",dest:"SN252",asp:"Main",ind:"M (SI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN272",dir:"UP",line:"Southall West Loop",dest:"SN250",asp:"Main",ind:"WL (SI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN272",dir:"UP",line:"Up Brentford Siding",dest:"SN256",asp:"Main",ind:"UB (SI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN272",dir:"UP",line:"Up Brentford Siding",dest:"SN256",asp:"PL",ind:"UB (MI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN272",dir:"UP",line:"Down Brentford Siding",dest:"SN6184",asp:"PL",ind:"DB (MI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN272",dir:"UP",line:"West Yard",dest:"—",asp:"PL",ind:"WY (MI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN276",dir:"UP",line:"Up Relief",dest:"SN266",asp:"Main",ind:"-----"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN276",dir:"UP",line:"Up Main",dest:"SN254",asp:"Main",ind:"Position 4"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN276",dir:"UP",line:"Down Main",dest:"SN252",asp:"Main",ind:"Position 5"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN276",dir:"UP",line:"Southall West Loop",dest:"SN250",asp:"Main",ind:"L (SI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN276",dir:"UP",line:"Up Brentford Siding",dest:"SN256",asp:"Main",ind:"UB (SI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN276",dir:"UP",line:"Up Brentford Siding",dest:"SN256",asp:"PL",ind:"UB (MI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN276",dir:"UP",line:"Down Brentford Siding",dest:"SN6184",asp:"PL",ind:"DB (MI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN276",dir:"UP",line:"West Yard",dest:"—",asp:"PL",ind:"WY (MI)"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN6188",dir:"UP",line:"Southall West Loop",dest:"SN250",asp:"PL",ind:"-----"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN6188",dir:"UP",line:"Up Brentford Siding",dest:"SN256",asp:"PL",ind:"-----"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN6188",dir:"UP",line:"Down Brentford Siding",dest:"SN6184",asp:"PL",ind:"-----"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN6188",dir:"UP",line:"West Yard",dest:"—",asp:"PL",ind:"-----"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN6192",dir:"UP",line:"Hayes Up Goods Loop",dest:"SN272",asp:"PL",ind:"-----"},
+  {loc:"Southall West Junction",mile:"9m 70c",sig:"SN6194",dir:"UP",line:"Hayes Up Goods Loop",dest:"SN272",asp:"PL",ind:"-----"},
+  // ── AIRPORT JUNCTION (11m 13c-52c) ──
+  {loc:"Airport Junction",mile:"11m 13c-52c",sig:"SN285",dir:"DOWN",line:"Down Airport",dest:"SN319",asp:"Main",ind:"Position 1"},
+  {loc:"Airport Junction",mile:"11m 13c-52c",sig:"SN285",dir:"DOWN",line:"Down Main",dest:"SN305",asp:"Main",ind:"-----"},
+  {loc:"Airport Junction",mile:"11m 13c-52c",sig:"SN287",dir:"UP",line:"Up Airport",dest:"SN301",asp:"Main",ind:"Position 1"},
+  {loc:"Airport Junction",mile:"11m 13c-52c",sig:"SN287",dir:"UP",line:"Down Relief",dest:"SN303",asp:"Main",ind:"-----"},
+  {loc:"Airport Junction",mile:"11m 13c-52c",sig:"SN289",dir:"UP",line:"Down Relief",dest:"SN303",asp:"Main",ind:"D (SI)"},
+  {loc:"Airport Junction",mile:"11m 13c-52c",sig:"SN289",dir:"UP",line:"Up Relief (Dn Direction)",dest:"SN293",asp:"Main",ind:"X (SI)"},
+  {loc:"Airport Junction",mile:"11m 13c-52c",sig:"SN289",dir:"UP",line:"Up Airport Relief",dest:"SN291",asp:"Main",ind:"A (SI)"},
+  {loc:"Airport Junction",mile:"11m 13c-52c",sig:"SN293",dir:"UP",line:"Dawley Up Goods Loop",dest:"SN6207",asp:"PL",ind:"-----"},
+  {loc:"Airport Junction",mile:"11m 13c-52c",sig:"SN303",dir:"UP",line:"Up Airport (Down)",dest:"SN313",asp:"Main",ind:"Position 1"},
+  {loc:"Airport Junction",mile:"11m 13c-52c",sig:"SN303",dir:"UP",line:"Down Relief",dest:"SN307",asp:"Main",ind:"-----"},
+  {loc:"Airport Junction",mile:"11m 13c-52c",sig:"SN300",dir:"UP",line:"Up Relief",dest:"SN284",asp:"Main",ind:"R (SI)"},
+  {loc:"Airport Junction",mile:"11m 13c-52c",sig:"SN300",dir:"UP",line:"Up Main",dest:"SN280",asp:"Main",ind:"M (SI)"},
+  {loc:"Airport Junction",mile:"11m 13c-52c",sig:"SN316",dir:"UP",line:"Up Airport Relief",dest:"SN292",asp:"Main",ind:"-----"},
+  {loc:"Airport Junction",mile:"11m 13c-52c",sig:"SN316",dir:"UP",line:"Up Airport",dest:"SN300",asp:"Main",ind:"Position 4"},
+  // ── STOCKLEY BRIDGE JUNCTION (12m 09c) ──
+  {loc:"Stockley Bridge Junction",mile:"12m 09c",sig:"SN305",dir:"DOWN",line:"Down Main",dest:"T461",asp:"Main",ind:"-----"},
+  {loc:"Stockley Bridge Junction",mile:"12m 09c",sig:"SN305",dir:"DOWN",line:"Down Relief",dest:"T463",asp:"Main",ind:"Position 4"},
+  {loc:"Stockley Bridge Junction",mile:"12m 09c",sig:"SN6207",dir:"DOWN",line:"ARC Terminal",dest:"—",asp:"PL",ind:"-----"},
+  {loc:"Stockley Bridge Junction",mile:"12m 09c",sig:"SN310",dir:"UP",line:"Up Goods Loop",dest:"SN292",asp:"Main",ind:"Position 1"},
+  {loc:"Stockley Bridge Junction",mile:"12m 09c",sig:"SN310",dir:"UP",line:"Up Goods Loop",dest:"SN292",asp:"PL",ind:"Position 1"},
+  {loc:"Stockley Bridge Junction",mile:"12m 09c",sig:"SN310",dir:"UP",line:"Up Relief",dest:"SN306",asp:"Main",ind:"-----"},
+  {loc:"Stockley Bridge Junction",mile:"12m 09c",sig:"SN310",dir:"UP",line:"Up Main",dest:"SN298",asp:"Main",ind:"Position 4"},
+  {loc:"Stockley Bridge Junction",mile:"12m 09c",sig:"SN6208",dir:"UP",line:"Up Goods Loop",dest:"SN292",asp:"PL",ind:"-----"},
+  // ── WEST DRAYTON EAST (12m 67c) ──
+  {loc:"West Drayton East",mile:"12m 67c",sig:"T461",dir:"DOWN",line:"Down Main",dest:"—",asp:"Main",ind:"-----"},
+  {loc:"West Drayton East",mile:"12m 67c",sig:"T463",dir:"DOWN",line:"Down Relief",dest:"T469",asp:"Main",ind:"-----"},
+  {loc:"West Drayton East",mile:"12m 67c",sig:"T463",dir:"DOWN",line:"Up Relief (Down)",dest:"T471",asp:"Main",ind:"Position 4"},
+  {loc:"West Drayton East",mile:"12m 67c",sig:"T463",dir:"DOWN",line:"West Drayton Loop",dest:"T473",asp:"Main",ind:"Position 5"},
+  {loc:"West Drayton East",mile:"12m 67c",sig:"T463",dir:"DOWN",line:"West Drayton Loop",dest:"T473",asp:"PL",ind:"5 (MI)"},
+  {loc:"West Drayton East",mile:"12m 67c",sig:"T6251",dir:"DOWN",line:"Up Relief (Down)",dest:"T471",asp:"PL",ind:"UR (MI)"},
+  {loc:"West Drayton East",mile:"12m 67c",sig:"T6251",dir:"DOWN",line:"West Drayton Loop",dest:"T473",asp:"PL",ind:"L (MI)"},
+  {loc:"West Drayton East",mile:"12m 67c",sig:"T468",dir:"UP",line:"West Drayton Neck Stop block",dest:"—",asp:"PL",ind:"-----"},
+  {loc:"West Drayton East",mile:"12m 67c",sig:"T468",dir:"UP",line:"Up Relief",dest:"SN312",asp:"Main",ind:"-----"},
+  // ── WEST DRAYTON JUNCTION (13m 31c) ──
+  {loc:"West Drayton Junction",mile:"13m 31c",sig:"T471",dir:"DOWN",line:"Down Relief",dest:"T477",asp:"Main",ind:"Position 1"},
+  {loc:"West Drayton Junction",mile:"13m 31c",sig:"T471",dir:"DOWN",line:"Up Iver Loop (Down)",dest:"T6259 LOS",asp:"PL",ind:"X (MI)"},
+  {loc:"West Drayton Junction",mile:"13m 31c",sig:"T473",dir:"DOWN",line:"Down Relief",dest:"T477",asp:"Main",ind:"Position 1"},
+  {loc:"West Drayton Junction",mile:"13m 31c",sig:"T473",dir:"DOWN",line:"West Drayton Loop",dest:"T6259 LOS",asp:"PL",ind:"X (MI)"},
+  {loc:"West Drayton Junction",mile:"13m 31c",sig:"T473",dir:"DOWN",line:"Fray's Siding Stop blocks",dest:"—",asp:"PL",ind:"S (MI)"},
+  {loc:"West Drayton Junction",mile:"13m 31c",sig:"T473",dir:"DOWN",line:"Colnbrook Branch",dest:"T3503",asp:"Main",ind:"Position 4"},
+  {loc:"West Drayton Junction",mile:"13m 31c",sig:"T6256",dir:"UP",line:"Iver Goods Loop",dest:"T468",asp:"PL",ind:"-----"},
+  // ── DOLPHIN JUNCTION (17m 03c-40c) ──
+  {loc:"Dolphin Junction",mile:"17m 03c-40c",sig:"T501",dir:"DOWN",line:"Down Main",dest:"T505",asp:"Main",ind:"-----"},
+  {loc:"Dolphin Junction",mile:"17m 03c-40c",sig:"T501",dir:"DOWN",line:"Down Relief",dest:"T507",asp:"Main",ind:"Position 4"},
+  {loc:"Dolphin Junction",mile:"17m 03c-40c",sig:"T503",dir:"DOWN",line:"Down Main",dest:"T505",asp:"Main",ind:"Position 1"},
+  {loc:"Dolphin Junction",mile:"17m 03c-40c",sig:"T503",dir:"DOWN",line:"Down Relief",dest:"T507",asp:"Main",ind:"-----"},
+  {loc:"Dolphin Junction",mile:"17m 03c-40c",sig:"T504",dir:"UP",line:"Up Relief",dest:"T502",asp:"Main",ind:"Position 1"},
+  {loc:"Dolphin Junction",mile:"17m 03c-40c",sig:"T504",dir:"UP",line:"Up Main",dest:"T500",asp:"Main",ind:"-----"},
+  {loc:"Dolphin Junction",mile:"17m 03c-40c",sig:"T506",dir:"UP",line:"Up Relief",dest:"T502",asp:"Main",ind:"-----"},
+  {loc:"Dolphin Junction",mile:"17m 03c-40c",sig:"T506",dir:"UP",line:"Up Main",dest:"T500",asp:"Main",ind:"Position 4"},
+  // ── SLOUGH STATION (18m 36c) ──
+  {loc:"Slough Station",mile:"18m 36c",sig:"T519",dir:"DOWN",line:"Down Main",dest:"T533",asp:"Main",ind:"-----"},
+  {loc:"Slough Station",mile:"18m 36c",sig:"T511",dir:"DOWN",line:"Down Relief",dest:"T523",asp:"Main",ind:"-----"},
+  {loc:"Slough Station",mile:"18m 36c",sig:"T511",dir:"DOWN",line:"Up Relief (Down)",dest:"T525",asp:"Main",ind:"Position 4"},
+  {loc:"Slough Station",mile:"18m 36c",sig:"T519",dir:"DOWN",line:"Windsor Branch Stop block",dest:"—",asp:"Main",ind:"Position 1"},
+  {loc:"Slough Station",mile:"18m 36c",sig:"T519",dir:"DOWN",line:"Windsor Siding Stop block",dest:"—",asp:"PL",ind:"-----"},
+  {loc:"Slough Station",mile:"18m 36c",sig:"T519",dir:"DOWN",line:"Down Relief",dest:"T535",asp:"Main",ind:"Position 4"},
+  {loc:"Slough Station",mile:"18m 36c",sig:"T525",dir:"UP",line:"Up Relief (Down)",dest:"T531",asp:"Main",ind:"-----"},
+  {loc:"Slough Station",mile:"18m 36c",sig:"T525",dir:"UP",line:"Slough Goods Loop",dest:"T6279",asp:"PL",ind:"G (MI)"},
+  {loc:"Slough Station",mile:"18m 36c",sig:"T525",dir:"UP",line:"Tamper Siding Buffer stop",dest:"—",asp:"PL",ind:"T (MI)"},
+  {loc:"Slough Station",mile:"18m 36c",sig:"T3533",dir:"UP",line:"Windsor Branch Stop block",dest:"—",asp:"Main",ind:"-----"},
+  {loc:"Slough Station",mile:"18m 36c",sig:"T3533",dir:"UP",line:"Windsor Siding Stop block",dest:"—",asp:"PL",ind:"-----"},
+  {loc:"Slough Station",mile:"18m 36c",sig:"T6271",dir:"UP",line:"Down Main",dest:"T519",asp:"PL",ind:"-----"},
+  {loc:"Slough Station",mile:"18m 36c",sig:"T6275",dir:"UP",line:"Tamper Siding Stop block",dest:"—",asp:"PL",ind:"-----"},
+  {loc:"Slough Station",mile:"18m 36c",sig:"T510",dir:"UP",line:"Up Main",dest:"T504",asp:"Main",ind:"Position 1"},
+  {loc:"Slough Station",mile:"18m 36c",sig:"T514",dir:"UP",line:"Up Relief",dest:"T508",asp:"Main",ind:"Position 1"},
+  {loc:"Slough Station",mile:"18m 36c",sig:"T3538",dir:"UP",line:"Down Main (Up)",dest:"T510",asp:"Main",ind:"2 (SI)"},
+  {loc:"Slough Station",mile:"18m 36c",sig:"T3538",dir:"UP",line:"Platform 1 Stop block",dest:"—",asp:"Main",ind:"1 (SI)"},
+  {loc:"Slough Station",mile:"18m 36c",sig:"T3538",dir:"UP",line:"Platform 1 Stop block",dest:"—",asp:"PL",ind:"1 (MI)"},
+  {loc:"Slough Station",mile:"18m 36c",sig:"T6276",dir:"UP",line:"Tamper Siding Stop block",dest:"—",asp:"PL",ind:"-----"},
+  {loc:"Slough Station",mile:"18m 36c",sig:"T6276",dir:"UP",line:"Up Relief",dest:"T516",asp:"PL",ind:"-----"},
+  // ── SLOUGH WEST (19m 02c) ──
+  {loc:"Slough West",mile:"19m 02c",sig:"T529",dir:"DOWN",line:"Down Main",dest:"T533",asp:"Main",ind:"Position 1"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T529",dir:"DOWN",line:"Down Relief",dest:"T535",asp:"Main",ind:"-----"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T531",dir:"DOWN",line:"Down Main",dest:"T533",asp:"Main",ind:"Position 2"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T531",dir:"DOWN",line:"Down Relief",dest:"T535",asp:"Main",ind:"Position 1"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T6277",dir:"DOWN",line:"Slough Goods Loop",dest:"T6279",asp:"PL",ind:"-----"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T6279",dir:"DOWN",line:"Slough Goods Loop",dest:"T6287",asp:"PL",ind:"G (MI)"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T6279",dir:"DOWN",line:"Estate Siding Stop block",dest:"—",asp:"PL",ind:"ES (MI)"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T532",dir:"UP",line:"Headshunt Stop block",dest:"—",asp:"PL",ind:"-----"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T532",dir:"UP",line:"Up Relief",dest:"T526",asp:"Main",ind:"-----"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T534",dir:"UP",line:"Up Relief",dest:"T526",asp:"Main",ind:"Position 2"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T534",dir:"UP",line:"Down Relief (Up)",dest:"T514",asp:"Main",ind:"Position 1"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T534",dir:"UP",line:"Up Main",dest:"T512",asp:"Main",ind:"-----"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T534",dir:"UP",line:"Down Main (Up)",dest:"T510",asp:"Main",ind:"Position 4"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T536",dir:"UP",line:"Slough Goods Loop",dest:"T532",asp:"Main",ind:"Position 1"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T536",dir:"UP",line:"Slough Goods Loop",dest:"T532",asp:"PL",ind:"G (MI)"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T536",dir:"UP",line:"Up Relief",dest:"T526",asp:"Main",ind:"-----"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T536",dir:"UP",line:"Down Relief (Up)",dest:"T514",asp:"Main",ind:"Position 4"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T536",dir:"UP",line:"Up Main",dest:"T512",asp:"Main",ind:"Position 5"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T536",dir:"UP",line:"Down Main (Up)",dest:"T510",asp:"Main",ind:"Position 6"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T6280",dir:"UP",line:"Headshunt Stop block",dest:"—",asp:"PL",ind:"-----"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T6280",dir:"UP",line:"Up Relief",dest:"T526",asp:"PL",ind:"-----"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T6282",dir:"UP",line:"Up Relief",dest:"T526",asp:"PL",ind:"UR (MI)"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T6284",dir:"UP",line:"Up Relief",dest:"T526",asp:"PL",ind:"UR (MI)"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T6282",dir:"UP",line:"Down Relief (Up)",dest:"T514",asp:"PL",ind:"4 (MI)"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T6284",dir:"UP",line:"Down Relief (Up)",dest:"T514",asp:"PL",ind:"4 (MI)"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T6282",dir:"UP",line:"Up Main",dest:"T512",asp:"PL",ind:"3 (MI)"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T6284",dir:"UP",line:"Up Main",dest:"T512",asp:"PL",ind:"3 (MI)"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T6282",dir:"UP",line:"Down Main (Up)",dest:"T510",asp:"PL",ind:"2 (MI)"},
+  {loc:"Slough West",mile:"19m 02c",sig:"T6284",dir:"UP",line:"Down Main (Up)",dest:"T510",asp:"PL",ind:"2 (MI)"},
+  // ── BURNHAM STATION (20m 77c) ──
+  {loc:"Burnham Station",mile:"20m 77c",sig:"T549",dir:"DOWN",line:"Down Main",dest:"—",asp:"Main",ind:"-----"},
+  // ── TAPLOW STATION (22m 39c) ──
+  {loc:"Taplow Station",mile:"22m 39c",sig:"T557",dir:"DOWN",line:"Down Main",dest:"—",asp:"Main",ind:"-----"},
+  // ── MAIDENHEAD (24m 19c) ──
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T569",dir:"DOWN",line:"Down Main",dest:"T573",asp:"Main",ind:"-----"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T569",dir:"DOWN",line:"Up Main (Down)",dest:"T575",asp:"Main",ind:"X (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T569",dir:"DOWN",line:"Down Relief",dest:"T577",asp:"Main",ind:"Position 4"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T569",dir:"DOWN",line:"Up Relief (Down)",dest:"T579",asp:"Main",ind:"Position 5"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T569",dir:"DOWN",line:"Maidenhead Loop",dest:"T581",asp:"Main",ind:"Position 6"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T571",dir:"DOWN",line:"Down Relief",dest:"T577",asp:"Main",ind:"-----"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T571",dir:"DOWN",line:"Up Relief (Down)",dest:"T579",asp:"Main",ind:"Position 4"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T571",dir:"DOWN",line:"Maidenhead Loop",dest:"T581",asp:"Main",ind:"Position 5"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T571",dir:"DOWN",line:"Maidenhead Loop",dest:"T581",asp:"PL",ind:"5 (MI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T573",dir:"DOWN",line:"Down Main",dest:"T573",asp:"Main",ind:"-----"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T577",dir:"DOWN",line:"Down Relief",dest:"T595",asp:"PL",ind:"-----"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T577",dir:"DOWN",line:"Turnback Line Buffer stop",dest:"—",asp:"PL",ind:"T (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T579",dir:"DOWN",line:"Turnback Line Buffer stop",dest:"—",asp:"Main",ind:"T (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T579",dir:"DOWN",line:"Down Relief",dest:"T595",asp:"Main",ind:"D (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T579",dir:"DOWN",line:"Stabling Line 1 Buffer stop",dest:"—",asp:"Main",ind:"S1 (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T579",dir:"DOWN",line:"Stabling Line 2 Buffer stop",dest:"—",asp:"Main",ind:"S2 (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T579",dir:"DOWN",line:"Stabling Line 3 Buffer stop",dest:"—",asp:"Main",ind:"S3 (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T579",dir:"DOWN",line:"Stabling Line 4 Buffer stop",dest:"—",asp:"Main",ind:"S4 (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T579",dir:"DOWN",line:"Stabling Line 5 Buffer stop",dest:"—",asp:"Main",ind:"S5 (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T579",dir:"DOWN",line:"Stabling Line 6 Buffer stop",dest:"—",asp:"Main",ind:"S6 (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T581",dir:"DOWN",line:"Down Relief",dest:"T595",asp:"Main",ind:"D (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T581",dir:"DOWN",line:"Stabling Line 1 Buffer stop",dest:"—",asp:"Main",ind:"S1 (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T581",dir:"DOWN",line:"Stabling Line 2 Buffer stop",dest:"—",asp:"Main",ind:"S2 (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T581",dir:"DOWN",line:"Stabling Line 3 Buffer stop",dest:"—",asp:"Main",ind:"S3 (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T581",dir:"DOWN",line:"Stabling Line 4 Buffer stop",dest:"—",asp:"Main",ind:"S4 (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T581",dir:"DOWN",line:"Stabling Line 5 Buffer stop",dest:"—",asp:"Main",ind:"S5 (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T581",dir:"DOWN",line:"Stabling Line 6 Buffer stop",dest:"—",asp:"Main",ind:"S6 (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T581",dir:"DOWN",line:"Engineer's Sdg (OOU) Buffer stop",dest:"—",asp:"Main",ind:"E (MI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T581",dir:"DOWN",line:"Down Branch (Requires Token)",dest:"BE3",asp:"Main",ind:"B (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T570",dir:"UP",line:"Up Main",dest:"T566",asp:"Main",ind:"-----"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T570",dir:"UP",line:"Down Main (Up)",dest:"T564",asp:"Main",ind:"Position 4"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T572",dir:"UP",line:"Up Main",dest:"T566",asp:"Main",ind:"Position 4"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T574",dir:"UP",line:"Up Relief",dest:"T568",asp:"Main",ind:"-----"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T574",dir:"UP",line:"Up Main",dest:"T566",asp:"Main",ind:"Position 4"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T574",dir:"UP",line:"Down Main (Up)",dest:"T564",asp:"Main",ind:"Position 5"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T576",dir:"UP",line:"Up Relief",dest:"T568",asp:"Main",ind:"-----"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T576",dir:"UP",line:"Up Main",dest:"T566",asp:"Main",ind:"Position 4"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T576",dir:"UP",line:"Down Main (Up)",dest:"T564",asp:"Main",ind:"Position 5"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T578",dir:"UP",line:"Up Relief",dest:"T574",asp:"Main",ind:"4 (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T578",dir:"UP",line:"Down Relief (Up)",dest:"T572",asp:"Main",ind:"3 (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T580",dir:"UP",line:"Maidenhead Loop",dest:"T576",asp:"Main",ind:"5 (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T580",dir:"UP",line:"Up Relief",dest:"T574",asp:"Main",ind:"4 (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T582",dir:"UP",line:"Maidenhead Loop",dest:"T576",asp:"Main",ind:"5 (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T582",dir:"UP",line:"Up Relief",dest:"T574",asp:"Main",ind:"4 (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T584",dir:"UP",line:"Maidenhead Loop",dest:"T576",asp:"Main",ind:"5 (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T584",dir:"UP",line:"Up Relief",dest:"T574",asp:"Main",ind:"4 (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T586",dir:"UP",line:"Maidenhead Loop",dest:"T576",asp:"Main",ind:"5 (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T586",dir:"UP",line:"Up Relief",dest:"T574",asp:"Main",ind:"4 (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T588",dir:"UP",line:"Maidenhead Loop",dest:"T576",asp:"Main",ind:"5 (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T588",dir:"UP",line:"Up Relief",dest:"T574",asp:"Main",ind:"4 (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T590",dir:"UP",line:"Maidenhead Loop",dest:"T576",asp:"Main",ind:"5 (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T590",dir:"UP",line:"Up Relief",dest:"T574",asp:"Main",ind:"4 (SI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T594",dir:"UP",line:"Maidenhead Loop",dest:"T576",asp:"Main",ind:"Position 1"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T594",dir:"UP",line:"Up Relief",dest:"T574",asp:"Main",ind:"-----"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T3570",dir:"UP",line:"Platform 5 Bay Line",dest:"T576",asp:"Main",ind:"-----"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T3570",dir:"UP",line:"Platform 5 Bay Line",dest:"T576",asp:"PL",ind:"B (MI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T6296",dir:"UP",line:"Maidenhead Loop",dest:"T576",asp:"PL",ind:"-----"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T6298",dir:"UP",line:"Maidenhead Loop",dest:"T576",asp:"PL",ind:"5 (MI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T6298",dir:"UP",line:"Up Relief",dest:"T574",asp:"PL",ind:"4 (MI)"},
+  {loc:"Maidenhead",mile:"24m 19c",sig:"T6298",dir:"UP",line:"Down Relief (Up)",dest:"T572",asp:"PL",ind:"3 (MI)"},
+  // ── RUSCOMBE (29m 29c) ──
+  {loc:"Ruscombe",mile:"29m 29c",sig:"T1625",dir:"DOWN",line:"Down Main",dest:"T1629",asp:"Main",ind:"-----"},
+  {loc:"Ruscombe",mile:"29m 29c",sig:"T1625",dir:"DOWN",line:"Down Relief",dest:"T1631",asp:"Main",ind:"Position 4"},
+  {loc:"Ruscombe",mile:"29m 29c",sig:"T1622",dir:"UP",line:"Up Relief",dest:"T1620",asp:"Main",ind:"-----"},
+  {loc:"Ruscombe",mile:"29m 29c",sig:"T1622",dir:"UP",line:"Up Main",dest:"T1618",asp:"Main",ind:"Position 4"},
+  // ── TWYFORD STATION (31m 01c) ──
+  {loc:"Twyford Station",mile:"31m 01c",sig:"T1637",dir:"UP",line:"Up Main",dest:"T1640",asp:"Main",ind:"-----"},
+  {loc:"Twyford Station",mile:"31m 01c",sig:"T1640",dir:"UP",line:"Up Main",dest:"T1640",asp:"Main",ind:"-----"},
+  {loc:"Twyford Station",mile:"31m 01c",sig:"T1635",dir:"DOWN",line:"Down Relief",dest:"T1637",asp:"Main",ind:"-----"},
+  {loc:"Twyford Station",mile:"31m 01c",sig:"T1635",dir:"DOWN",line:"Up Relief (Down)",dest:"T1639",asp:"Main",ind:"Position 4"},
+  {loc:"Twyford Station",mile:"31m 01c",sig:"T1639",dir:"DOWN",line:"Up Relief (Down)",dest:"T1653",asp:"Main",ind:"R (SI)"},
+  {loc:"Twyford Station",mile:"31m 01c",sig:"T1639",dir:"DOWN",line:"Down Branch",dest:"T1643",asp:"Main",ind:"B (SI)"},
+  {loc:"Twyford Station",mile:"31m 01c",sig:"T1641",dir:"DOWN",line:"Down Branch",dest:"T1643",asp:"Main",ind:"-----"},
+  {loc:"Twyford Station",mile:"31m 01c",sig:"T1630",dir:"UP",line:"Up Relief",dest:"T1628",asp:"Main",ind:"-----"},
+  {loc:"Twyford Station",mile:"31m 01c",sig:"T1630",dir:"UP",line:"Down Relief (Up)",dest:"T6308 LOS",asp:"PL",ind:"-----"},
+  {loc:"Twyford Station",mile:"31m 01c",sig:"T1632",dir:"UP",line:"Platform 5 Bay Stop block",dest:"—",asp:"Main",ind:"B (SI)"},
+  {loc:"Twyford Station",mile:"31m 01c",sig:"T1632",dir:"UP",line:"Platform 5 Bay Stop block",dest:"—",asp:"PL",ind:"B (SI)"},
+  {loc:"Twyford Station",mile:"31m 01c",sig:"T1632",dir:"UP",line:"Up Relief",dest:"T1630",asp:"Main",ind:"R (SI)"},
+  // ── TWYFORD WEST (31m 62c) ──
+  {loc:"Twyford West",mile:"31m 62c",sig:"T1653",dir:"DOWN",line:"Down Main",dest:"T1659",asp:"Main",ind:"Position 2"},
+  {loc:"Twyford West",mile:"31m 62c",sig:"T1653",dir:"DOWN",line:"Down Relief",dest:"T1661",asp:"Main",ind:"Position 1"},
+  {loc:"Twyford West",mile:"31m 62c",sig:"T1657",dir:"DOWN",line:"Down Main",dest:"T1659",asp:"Main",ind:"Position 1"},
+  {loc:"Twyford West",mile:"31m 62c",sig:"T1657",dir:"DOWN",line:"Down Relief",dest:"T1661",asp:"Main",ind:"-----"},
+  {loc:"Twyford West",mile:"31m 62c",sig:"T1646",dir:"UP",line:"Up Relief",dest:"T1642",asp:"Main",ind:"Position 1"},
+  {loc:"Twyford West",mile:"31m 62c",sig:"T1646",dir:"UP",line:"Up Main",dest:"T1640",asp:"Main",ind:"-----"},
+  // ── KENNET BRIDGE JUNCTION (35m 10c) ──
+  {loc:"Kennet Bridge Junction",mile:"35m 10c",sig:"T1675",dir:"DOWN",line:"Down Main",dest:"T1685",asp:"Main",ind:"-----"},
+  {loc:"Kennet Bridge Junction",mile:"35m 10c",sig:"T1675",dir:"DOWN",line:"Down Relief",dest:"T1687",asp:"Main",ind:"Position 4"},
+  {loc:"Kennet Bridge Junction",mile:"35m 10c",sig:"T1675",dir:"DOWN",line:"Up Relief (Down)",dest:"T1689",asp:"Main",ind:"Position 5"},
+  {loc:"Kennet Bridge Junction",mile:"35m 10c",sig:"T1677",dir:"DOWN",line:"Down Main",dest:"T1685",asp:"Main",ind:"Position 1"},
+  {loc:"Kennet Bridge Junction",mile:"35m 10c",sig:"T1679",dir:"DOWN",line:"Down Main",dest:"T1685",asp:"Main",ind:"Position 1"},
+  {loc:"Kennet Bridge Junction",mile:"35m 10c",sig:"T1677",dir:"DOWN",line:"Down Relief",dest:"T1687",asp:"Main",ind:"-----"},
+  {loc:"Kennet Bridge Junction",mile:"35m 10c",sig:"T1679",dir:"DOWN",line:"Down Relief",dest:"T1687",asp:"Main",ind:"-----"},
+  {loc:"Kennet Bridge Junction",mile:"35m 10c",sig:"T1677",dir:"DOWN",line:"Up Relief (Down)",dest:"T1689",asp:"Main",ind:"Position 4"},
+  {loc:"Kennet Bridge Junction",mile:"35m 10c",sig:"T1679",dir:"DOWN",line:"Up Relief (Down)",dest:"T1689",asp:"Main",ind:"Position 4"},
+  {loc:"Kennet Bridge Junction",mile:"35m 10c",sig:"T1670",dir:"UP",line:"Up Relief",dest:"T1668",asp:"Main",ind:"Position 2"},
+  {loc:"Kennet Bridge Junction",mile:"35m 10c",sig:"T1670",dir:"UP",line:"Kennet Passenger Loop",dest:"T1656",asp:"Main",ind:"L (SI)"},
+  {loc:"Kennet Bridge Junction",mile:"35m 10c",sig:"T1670",dir:"UP",line:"Up Main",dest:"T1666",asp:"Main",ind:"Position 1"},
+  {loc:"Kennet Bridge Junction",mile:"35m 10c",sig:"T1670",dir:"UP",line:"Up Branch",dest:"T2780",asp:"Main",ind:"Position 4"},
+  {loc:"Kennet Bridge Junction",mile:"35m 10c",sig:"T1672",dir:"UP",line:"Up Relief",dest:"T1668",asp:"Main",ind:"Position 1"},
+  {loc:"Kennet Bridge Junction",mile:"35m 10c",sig:"T1672",dir:"UP",line:"Kennet Passenger Loop",dest:"T1656",asp:"Main",ind:"L (SI)"},
+  {loc:"Kennet Bridge Junction",mile:"35m 10c",sig:"T1672",dir:"UP",line:"Up Main",dest:"T1666",asp:"Main",ind:"-----"},
+  {loc:"Kennet Bridge Junction",mile:"35m 10c",sig:"T1674",dir:"UP",line:"Up Relief",dest:"T1668",asp:"Main",ind:"Position 1"},
+  {loc:"Kennet Bridge Junction",mile:"35m 10c",sig:"T1674",dir:"UP",line:"Kennet Passenger Loop",dest:"T1656",asp:"Main",ind:"L (SI)"},
+  {loc:"Kennet Bridge Junction",mile:"35m 10c",sig:"T1674",dir:"UP",line:"Up Main",dest:"T1666",asp:"Main",ind:"Position 4"},
+  {loc:"Kennet Bridge Junction",mile:"35m 10c",sig:"T1676",dir:"UP",line:"Up Relief",dest:"T1668",asp:"Main",ind:"-----"},
+  {loc:"Kennet Bridge Junction",mile:"35m 10c",sig:"T1676",dir:"UP",line:"Kennet Passenger Loop",dest:"T1656",asp:"Main",ind:"L (SI)"},
+  {loc:"Kennet Bridge Junction",mile:"35m 10c",sig:"T1676",dir:"UP",line:"Up Main",dest:"T1666",asp:"Main",ind:"Position 4"},
+  {loc:"Kennet Bridge Junction",mile:"35m 10c",sig:"T1669",dir:"DOWN",line:"Down Relief",dest:"T1677",asp:"Main",ind:"-----"},
+  {loc:"Kennet Bridge Junction",mile:"35m 10c",sig:"T1669",dir:"DOWN",line:"Kennet Passenger Loop",dest:"T1679",asp:"Main",ind:"Position 4"},
+  // ── READING NEW JUNCTION (35m 40c) ──
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1685",dir:"DOWN",line:"Down Westbury",dest:"T1707",asp:"Main",ind:"Position 2"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1685",dir:"DOWN",line:"Down Westbury",dest:"T1707",asp:"PL",ind:"7 (MI)"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1685",dir:"DOWN",line:"Down Main Loop",dest:"T1709",asp:"Main",ind:"Position 1"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1685",dir:"DOWN",line:"Down Main Loop",dest:"T1709",asp:"PL",ind:"8 (MI)"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1685",dir:"DOWN",line:"Down Main",dest:"T1711",asp:"Main",ind:"-----"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1685",dir:"DOWN",line:"Down Main",dest:"T1711",asp:"PL",ind:"9 (MI)"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1685",dir:"DOWN",line:"Up Main",dest:"T1713",asp:"Main",ind:"Position 4"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1685",dir:"DOWN",line:"Up Main",dest:"T1713",asp:"PL",ind:"10 (MI)"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1687",dir:"DOWN",line:"Down Relief",dest:"T1693",asp:"Main",ind:"-----"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1687",dir:"DOWN",line:"Down Relief Loop",dest:"T1695",asp:"Main",ind:"Position 4"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1687",dir:"DOWN",line:"Up Relief Loop (Down)",dest:"T1697",asp:"Main",ind:"Position 5"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1689",dir:"DOWN",line:"Down Relief Loop",dest:"T1695",asp:"Main",ind:"Position 1"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1691",dir:"DOWN",line:"Down Relief Loop",dest:"T1695",asp:"Main",ind:"Position 1"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1689",dir:"DOWN",line:"Up Relief Loop (Down)",dest:"T1697",asp:"Main",ind:"-----"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1691",dir:"DOWN",line:"Up Relief Loop (Down)",dest:"T1697",asp:"Main",ind:"-----"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1689",dir:"DOWN",line:"Up Relief (Down)",dest:"T1699",asp:"Main",ind:"Position 4"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1691",dir:"DOWN",line:"Up Relief (Down)",dest:"T1699",asp:"Main",ind:"Position 4"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1693",dir:"DOWN",line:"Down Relief",dest:"T1717",asp:"Main",ind:"-----"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1693",dir:"DOWN",line:"Down Relief",dest:"T1717",asp:"PL",ind:"-----"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1695",dir:"DOWN",line:"Down Relief Loop",dest:"T1719",asp:"Main",ind:"-----"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1695",dir:"DOWN",line:"Down Relief Loop",dest:"T1719",asp:"PL",ind:"-----"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1697",dir:"DOWN",line:"Up Relief Loop (Down)",dest:"T1721",asp:"Main",ind:"-----"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1697",dir:"DOWN",line:"Up Relief Loop (Down)",dest:"T1721",asp:"PL",ind:"-----"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1699",dir:"DOWN",line:"Up Relief (Down)",dest:"T1723",asp:"Main",ind:"-----"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1699",dir:"DOWN",line:"Up Relief (Down)",dest:"T1723",asp:"PL",ind:"-----"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1686",dir:"UP",line:"Up Main",dest:"T1672",asp:"Main",ind:"Position 1"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1686",dir:"UP",line:"Down Main (Up)",dest:"T1670",asp:"Main",ind:"-----"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1688",dir:"UP",line:"Up Main",dest:"T1672",asp:"Main",ind:"-----"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1688",dir:"UP",line:"Down Main (Up)",dest:"T1670",asp:"Main",ind:"Position 4"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1694",dir:"UP",line:"Reading Low Level",dest:"T2784",asp:"Main",ind:"Position 2"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1694",dir:"UP",line:"Up Relief",dest:"T1676",asp:"Main",ind:"Position 1"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1694",dir:"UP",line:"Down Relief (Up)",dest:"T1674",asp:"Main",ind:"-----"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1696",dir:"UP",line:"Reading Low Level",dest:"T2784",asp:"Main",ind:"Position 1"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1696",dir:"UP",line:"Up Relief",dest:"T1676",asp:"Main",ind:"-----"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1696",dir:"UP",line:"Down Relief (Up)",dest:"T1674",asp:"Main",ind:"Position 4"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1698",dir:"UP",line:"Reading Low Level",dest:"T2784",asp:"Main",ind:"Position 1"},
+  {loc:"Reading New Junction",mile:"35m 40c",sig:"T1698",dir:"UP",line:"Up Relief",dest:"T1676",asp:"Main",ind:"-----"},
+  // ── READING WEST / WESTBURY LINE JUNCTION (36m 17c-37m 17c) ──
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1705",dir:"DOWN",line:"Down Westbury",dest:"T1727",asp:"Main",ind:"D (SI)"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1705",dir:"DOWN",line:"Up Westbury (Dn)",dest:"T1729",asp:"Main",ind:"U (SI)"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1705",dir:"DOWN",line:"Down Reading Festival",dest:"T1731",asp:"Main",ind:"F (SI)"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1707",dir:"DOWN",line:"Down Westbury",dest:"T1727",asp:"Main",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1707",dir:"DOWN",line:"Up Westbury (Dn)",dest:"T1729",asp:"Main",ind:"Position 4"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1707",dir:"DOWN",line:"Down Reading Festival",dest:"T1731",asp:"Main",ind:"Position 5"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1709",dir:"DOWN",line:"Up Westbury (Dn)",dest:"T1729",asp:"Main",ind:"Position 2"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1709",dir:"DOWN",line:"Down Reading Festival",dest:"T1731",asp:"Main",ind:"Position 1"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1709",dir:"DOWN",line:"Down Main",dest:"T1733",asp:"Main",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1711",dir:"DOWN",line:"Down Main",dest:"T1733",asp:"Main",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1713",dir:"DOWN",line:"Reading Feeder Main",dest:"T2803",asp:"Main",ind:"Position 4"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1715",dir:"DOWN",line:"Reading Feeder Main",dest:"T2803",asp:"Main",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1717",dir:"DOWN",line:"Reading Feeder Main",dest:"T2803",asp:"Main",ind:"Position 2"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1717",dir:"DOWN",line:"Reading Feeder Relief",dest:"T2805",asp:"Main",ind:"Position 1"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1717",dir:"DOWN",line:"Down Relief",dest:"T1735",asp:"Main",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1717",dir:"DOWN",line:"Up Rdg Passenger Loop",dest:"T1737",asp:"Main",ind:"Position 4"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1719",dir:"DOWN",line:"Reading Feeder Relief",dest:"T2805",asp:"Main",ind:"Position 1"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1721",dir:"DOWN",line:"Reading Feeder Relief",dest:"T2805",asp:"Main",ind:"Position 1"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1723",dir:"DOWN",line:"Reading Feeder Relief",dest:"T2805",asp:"Main",ind:"Position 1"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1719",dir:"DOWN",line:"Down Relief",dest:"T1735",asp:"Main",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1721",dir:"DOWN",line:"Down Relief",dest:"T1735",asp:"Main",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1723",dir:"DOWN",line:"Down Relief",dest:"T1735",asp:"Main",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1719",dir:"DOWN",line:"Up Rdg Passenger Loop",dest:"T1737",asp:"Main",ind:"L (SI)"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1721",dir:"DOWN",line:"Up Rdg Passenger Loop",dest:"T1737",asp:"Main",ind:"L (SI)"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1723",dir:"DOWN",line:"Up Rdg Passenger Loop",dest:"T1737",asp:"Main",ind:"L (SI)"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1719",dir:"DOWN",line:"Depot Arrival Line",dest:"RD15",asp:"Main",ind:"D (SI)"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1721",dir:"DOWN",line:"Depot Arrival Line",dest:"RD15",asp:"Main",ind:"D (SI)"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1723",dir:"DOWN",line:"Depot Arrival Line",dest:"RD15",asp:"Main",ind:"D (SI)"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1719",dir:"DOWN",line:"Depot East Sidings",dest:"RD11-23",asp:"PL",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1721",dir:"DOWN",line:"Depot East Sidings",dest:"RD11-23",asp:"PL",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1723",dir:"DOWN",line:"Depot East Sidings",dest:"RD11-23",asp:"PL",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1741",dir:"UP",line:"Down Relief",dest:"T1759",asp:"Main",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1741",dir:"UP",line:"Up Rdg Passenger Loop",dest:"T1761",asp:"Main",ind:"Position 4"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1745",dir:"UP",line:"Down Relief",dest:"T1759",asp:"Main",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1745",dir:"UP",line:"Up Rdg Passenger Loop",dest:"T1761",asp:"Main",ind:"Position 4"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1747",dir:"UP",line:"Up Rdg Passenger Loop",dest:"T1761",asp:"Main",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1747",dir:"UP",line:"Depot Run Round Road",dest:"RD51",asp:"PL",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1744",dir:"UP",line:"Up Relief",dest:"T1730",asp:"Main",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1744",dir:"UP",line:"Dn Reading Festival (Up)",dest:"T1738",asp:"Main",ind:"Position 4"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1744",dir:"UP",line:"Up West Curve",dest:"T2807",asp:"Main",ind:"Position 5"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1746",dir:"UP",line:"Up Rdg Passenger Loop",dest:"T1732",asp:"Main",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1746",dir:"UP",line:"Up Relief",dest:"T1730",asp:"Main",ind:"Position 4"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1746",dir:"UP",line:"Dn Reading Festival (Up)",dest:"T1738",asp:"Main",ind:"Position 5"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1746",dir:"UP",line:"Up West Curve",dest:"T2807",asp:"Main",ind:"Position 6"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1700",dir:"UP",line:"Down Relief (Up)",dest:"T1692",asp:"Main",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1700",dir:"UP",line:"Down Relief (Up)",dest:"T1692",asp:"PL",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1702",dir:"UP",line:"Down Relief Loop (Up)",dest:"T1694",asp:"Main",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1702",dir:"UP",line:"Down Relief Loop (Up)",dest:"T1694",asp:"PL",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1704",dir:"UP",line:"Up Relief Loop",dest:"T1696",asp:"Main",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1704",dir:"UP",line:"Up Relief Loop",dest:"T1696",asp:"PL",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1706",dir:"UP",line:"Up Relief",dest:"T1698",asp:"Main",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1706",dir:"UP",line:"Up Relief",dest:"T1698",asp:"PL",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1708",dir:"UP",line:"Up Relief",dest:"T1706",asp:"Main",ind:"15 (SI)"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1708",dir:"UP",line:"Up Relief Loop",dest:"T1704",asp:"Main",ind:"14 (SI)"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1708",dir:"UP",line:"Down Relief Loop (Up)",dest:"T1702",asp:"Main",ind:"13 (SI)"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1720",dir:"UP",line:"Down Main Loop (Up)",dest:"T1684",asp:"Main",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1720",dir:"UP",line:"Down Main Loop (Up)",dest:"T1684",asp:"PL",ind:"8 (MI)"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1720",dir:"UP",line:"Down Westbury (Up)",dest:"T1682",asp:"Main",ind:"Position 4"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1720",dir:"UP",line:"Down Westbury (Up)",dest:"T1682",asp:"PL",ind:"7 (MI)"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1720",dir:"UP",line:"Platform 3 Stop block",dest:"—",asp:"Main",ind:"3 (SI)"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1720",dir:"UP",line:"Platform 3 Stop block",dest:"—",asp:"PL",ind:"3 (MI)"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1722",dir:"UP",line:"Down Main (Up)",dest:"T1686",asp:"Main",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1722",dir:"UP",line:"Down Main (Up)",dest:"T1686",asp:"PL",ind:"9 (MI)"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1722",dir:"UP",line:"Down Main Loop (Up)",dest:"T1684",asp:"Main",ind:"Position 4"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1722",dir:"UP",line:"Down Main Loop (Up)",dest:"T1684",asp:"PL",ind:"8 (MI)"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1724",dir:"UP",line:"Up Main Loop",dest:"T1690",asp:"Main",ind:"Position 1"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1724",dir:"UP",line:"Up Main Loop",dest:"T1690",asp:"PL",ind:"11 (MI)"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1724",dir:"UP",line:"Up Main",dest:"T1688",asp:"Main",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1724",dir:"UP",line:"Up Main",dest:"T1688",asp:"PL",ind:"10 (MI)"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1726",dir:"UP",line:"Down Relief (Up)",dest:"T1700",asp:"Main",ind:"Position 1"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1726",dir:"UP",line:"Up Main Loop",dest:"T1690",asp:"Main",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1726",dir:"UP",line:"Up Main Loop",dest:"T1690",asp:"PL",ind:"11 (MI)"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1726",dir:"UP",line:"Up Main",dest:"T1688",asp:"Main",ind:"Position 4"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1726",dir:"UP",line:"Up Main",dest:"T1688",asp:"PL",ind:"10 (MI)"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1728",dir:"UP",line:"Up Relief",dest:"T1706",asp:"Main",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1730",dir:"UP",line:"Up Relief",dest:"T1706",asp:"Main",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1732",dir:"UP",line:"Up Relief",dest:"T1706",asp:"Main",ind:"-----"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1728",dir:"UP",line:"Up Relief Loop via 8433N & 8460N",dest:"T1704",asp:"Main",ind:"Position 4"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1730",dir:"UP",line:"Up Relief Loop via 8433N & 8460N",dest:"T1704",asp:"Main",ind:"Position 4"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1732",dir:"UP",line:"Up Relief Loop via 8433N & 8460N",dest:"T1704",asp:"Main",ind:"Position 4"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1728",dir:"UP",line:"Down Relief (Up)",dest:"T1700",asp:"Main",ind:"Position 6"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1730",dir:"UP",line:"Down Relief (Up)",dest:"T1700",asp:"Main",ind:"Position 6"},
+  {loc:"Reading West / Westbury Line Junction",mile:"36m 17c-37m 17c",sig:"T1732",dir:"UP",line:"Down Relief (Up)",dest:"T1700",asp:"Main",ind:"Position 6"},
+  // ── READING HIGH LEVEL JUNCTION (36m 47c) ──
+  {loc:"Reading High Level Junction",mile:"36m 47c",sig:"T1731",dir:"DOWN",line:"Down Reading Festival",dest:"T1741",asp:"Main",ind:"-----"},
+  {loc:"Reading High Level Junction",mile:"36m 47c",sig:"T1731",dir:"DOWN",line:"Down Main",dest:"T1743",asp:"Main",ind:"Position 4"},
+  {loc:"Reading High Level Junction",mile:"36m 47c",sig:"T1742",dir:"UP",line:"Up Main",dest:"T1724",asp:"Main",ind:"-----"},
+  {loc:"Reading High Level Junction",mile:"36m 47c",sig:"T1742",dir:"UP",line:"Down Main (Up)",dest:"T1722",asp:"Main",ind:"Position 4"},
+  {loc:"Reading High Level Junction",mile:"36m 47c",sig:"T1742",dir:"UP",line:"Dn Reading Festival (Up)",dest:"T1720",asp:"Main",ind:"Position 5"},
+];
+
+// ── STATE ──
+let activeDir = '';
+let activeAsp = '';
+let activeLoc = '';
+let searchTerm = '';
+let collapsedLocs = new Set();
+
+// ── LAYOUT MEASUREMENTS ──
+function setScrollTop() {
+  const headerH = document.querySelector('.header').offsetHeight;
+  const searchH = document.getElementById('search-bar').offsetHeight;
+  const top = headerH + searchH;
+  const scrollArea = document.getElementById('scroll-area');
+  scrollArea.style.top = top + 'px';
+}
+
+// ── FILTER LOGIC ──
+function applyFilters() {
+  let data = SIGNALS;
+  if (activeDir) data = data.filter(r => r.dir === activeDir);
+  if (activeAsp) data = data.filter(r => r.asp === activeAsp);
+  if (activeLoc) data = data.filter(r => r.loc === activeLoc);
+  if (searchTerm) {
+    const t = searchTerm.toLowerCase();
+    data = data.filter(r =>
+      [r.loc, r.sig, r.line, r.dest, r.ind].some(v => v.toLowerCase().includes(t))
+    );
+  }
+  return data;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function hl(text, term) {
+  if (!term) return esc(text);
+  const re = new RegExp('(' + term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')', 'gi');
+  return esc(text).replace(re, '<mark>$1</mark>');
+}
+function indClass(ind) {
+  if (!ind || ind === '-----') return 'ind-dash';
+  if (/^Position/i.test(ind)) return 'ind-pos';
+  if (/\(SI\)/.test(ind)) return 'ind-si';
+  if (/\(MI\)/.test(ind)) return 'ind-mi';
+  return 'ind-other';
+}
+
+// ── RENDER ──
+function render() {
+  const data = applyFilters();
+  const term = searchTerm;
+
+  // Group by location
+  const map = {}, order = [];
+  for (const r of data) {
+    if (!map[r.loc]) { map[r.loc] = []; order.push(r.loc); }
+    map[r.loc].push(r);
+  }
+
+  document.getElementById('stat-s').textContent = new Set(data.map(r=>r.sig)).size;
+  document.getElementById('stat-r').textContent = data.length;
+  document.getElementById('stat-l').textContent = order.length;
+
+  const content = document.getElementById('content');
+  if (!data.length) {
+    content.innerHTML = '<div class="no-results"><div class="icon">⊘</div><p>No signals match filters</p></div>';
+    return;
+  }
+
+  let html = '';
+  for (const loc of order) {
+    const rows = map[loc];
+    const isCollapsed = collapsedLocs.has(loc);
+    const mile = rows[0].mile;
+
+    // Group by signal within location
+    const sigMap = {}, sigOrder = [];
+    for (const r of rows) {
+      if (!sigMap[r.sig]) { sigMap[r.sig] = []; sigOrder.push(r.sig); }
+      sigMap[r.sig].push(r);
+    }
+
+    let bodyHtml = '';
+    for (const sig of sigOrder) {
+      const srows = sigMap[sig];
+      const dir = srows[0].dir;
+      const dirBadge = dir === 'DOWN'
+        ? '<span class="dir-badge dir-down">↓ DN</span>'
+        : '<span class="dir-badge dir-up">↑ UP</span>';
+
+      let routeHtml = '';
+      for (const r of srows) {
+        const aspBadge = r.asp === 'Main'
+          ? '<span class="asp-badge asp-main">Main</span>'
+          : '<span class="asp-badge asp-pl">PL</span>';
+        routeHtml += `<div class="route-row">
+          <div class="route-line">${hl(r.line, term)}</div>
+          <div class="route-dest">${hl(r.dest, term)}</div>
+          <div class="route-right">
+            ${aspBadge}
+            <span class="ind-text ${indClass(r.ind)}">${hl(r.ind, term)}</span>
+          </div>
+        </div>`;
+      }
+
+      bodyHtml += `<div class="sig-group">
+        <div class="sig-group-header">
+          <span class="sig-id">${hl(sig, term)}</span>
+          ${dirBadge}
+        </div>
+        ${routeHtml}
+      </div>`;
+    }
+
+    html += `<div class="loc-block${isCollapsed ? ' collapsed' : ''}" data-loc="${esc(loc)}">
+      <div class="loc-header">
+        <span class="loc-chevron">▼</span>
+        <span class="loc-name">${hl(loc, term)}</span>
+        <span class="loc-mile">${mile}</span>
+        <span class="loc-count">${rows.length}</span>
+      </div>
+      <div class="loc-body">${bodyHtml}</div>
+    </div>`;
+  }
+
+  content.innerHTML = html;
+
+  document.querySelectorAll('.loc-header').forEach(h => {
+    h.addEventListener('click', () => {
+      const block = h.closest('.loc-block');
+      const loc = block.dataset.loc;
+      if (block.classList.contains('collapsed')) {
+        collapsedLocs.delete(loc);
+      } else {
+        collapsedLocs.add(loc);
+      }
+      block.classList.toggle('collapsed');
+    });
+  });
+}
+
+// ── CHIP FILTERS ──
+function setChipActive(id, cls) {
+  document.querySelectorAll('.chip').forEach(c => {
+    c.className = 'chip';
+    if (c.id === id) c.classList.add(cls || 'active-loc');
+  });
+  if (!id) document.getElementById('chip-all').className = 'chip active-loc';
+}
+
+document.getElementById('chip-all').addEventListener('click', () => {
+  activeDir = ''; activeAsp = ''; activeLoc = '';
+  setChipActive(null);
+  render();
+});
+document.getElementById('chip-down').addEventListener('click', () => {
+  activeDir = activeDir === 'DOWN' ? '' : 'DOWN';
+  activeAsp = '';
+  setChipActive(activeDir ? 'chip-down' : null, 'active-down');
+  render();
+});
+document.getElementById('chip-up').addEventListener('click', () => {
+  activeDir = activeDir === 'UP' ? '' : 'UP';
+  activeAsp = '';
+  setChipActive(activeDir ? 'chip-up' : null, 'active-up');
+  render();
+});
+document.getElementById('chip-main').addEventListener('click', () => {
+  activeAsp = activeAsp === 'Main' ? '' : 'Main';
+  setChipActive(activeAsp ? 'chip-main' : null, 'active-main');
+  render();
+});
+document.getElementById('chip-pl').addEventListener('click', () => {
+  activeAsp = activeAsp === 'PL' ? '' : 'PL';
+  setChipActive(activeAsp ? 'chip-pl' : null, 'active-pl');
+  render();
+});
+document.getElementById('chip-loc').addEventListener('click', () => {
+  openSheet();
+});
+
+// ── SEARCH ──
+document.getElementById('search').addEventListener('input', e => {
+  searchTerm = e.target.value.trim().toLowerCase();
+  render();
+});
+
+// ── LOCATION SHEET ──
+const LOCATIONS = [...new Set(SIGNALS.map(r => r.loc))];
+
+function openSheet() {
+  const list = document.getElementById('sheet-list');
+  list.innerHTML = `<div class="sheet-item${!activeLoc ? ' selected' : ''}" data-loc="">
+    <span class="sheet-item-name">All Locations</span>
+    ${!activeLoc ? '<span class="sheet-item-check">✓</span>' : ''}
+  </div>` + LOCATIONS.map(loc => {
+    const mile = SIGNALS.find(r => r.loc === loc).mile;
+    const sel = activeLoc === loc;
+    return `<div class="sheet-item${sel ? ' selected' : ''}" data-loc="${esc(loc)}">
+      <div>
+        <div class="sheet-item-name">${esc(loc)}</div>
+        <div class="sheet-item-mile">${mile}</div>
+      </div>
+      ${sel ? '<span class="sheet-item-check">✓</span>' : ''}
+    </div>`;
+  }).join('');
+
+  list.querySelectorAll('.sheet-item').forEach(item => {
+    item.addEventListener('click', () => {
+      activeLoc = item.dataset.loc;
+      closeSheet();
+      if (activeLoc) {
+        document.getElementById('chip-loc').textContent = '📍 ' + activeLoc.split('/')[0].trim();
+        document.getElementById('chip-loc').className = 'chip active-loc';
+      } else {
+        document.getElementById('chip-loc').textContent = '📍 Location';
+        document.getElementById('chip-loc').className = 'chip';
+      }
+      render();
+    });
+  });
+
+  document.getElementById('sheet-overlay').classList.add('open');
+}
+
+function closeSheet() {
+  document.getElementById('sheet-overlay').classList.remove('open');
+}
+
+document.getElementById('sheet-close').addEventListener('click', closeSheet);
+document.getElementById('sheet-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('sheet-overlay')) closeSheet();
+});
+
+// ── INIT ──
+window.addEventListener('resize', setScrollTop);
+setScrollTop();
+render();
+// Set initial All chip active
+document.getElementById('chip-all').classList.add('active-loc');
+</script>
+</body>
+</html>
